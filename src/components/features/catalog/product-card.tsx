@@ -39,11 +39,16 @@ export function ProductCard({
           label={product.name}
           media={media}
           variant="large"
-          sizes="(max-width: 820px) 50vw, (max-width: 1080px) 33vw, 25vw"
+          // Sobredimensionado ~1.6x sobre el ancho real de columna: con
+          // object-cover en una caja 4/5 más angosta que la foto (~4/3), el
+          // navegador escala por altura antes de recortar, así que necesita
+          // más resolución que la que el ancho de columna sugiere.
+          sizes="(max-width: 820px) 80vw, (max-width: 1080px) 55vw, 42vw"
           style={{ aspectRatio: "4/5" }}
           className="group-hover:shadow-[var(--shadow-brand)]"
         />
         <div className="absolute top-3 right-3 z-[2] flex flex-col items-end gap-1.5">
+          {product.internalCode && <Pill kind="outline">{product.internalCode}</Pill>}
           {product.tag && <Pill kind={worldAccent(product.world)}>{product.tag}</Pill>}
           {fp.hasDiscount && product.discount && <Pill kind="sale">{product.discount.label}</Pill>}
           {!fp.hasDiscount && categoryHasDiscount && <Pill kind="sale">Oferta</Pill>}

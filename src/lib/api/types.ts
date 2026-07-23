@@ -90,6 +90,7 @@ export interface Product {
   cat: string;
   world: WorldId;
   name: string;
+  internalCode?: string;
   availableSizes: string[];
   finishes: FinishId[];
   blurb: string;

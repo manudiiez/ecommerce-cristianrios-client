@@ -89,6 +89,7 @@ interface PayloadDiscount {
 export interface PayloadProduct {
   slug: string;
   name: string;
+  internalCode?: string | null;
   category: { slug: string };
   world: { slug: string };
   availableSizes: { slug: string }[];
@@ -176,6 +177,7 @@ export function mapProduct(raw: PayloadProduct): Product {
     cat: raw.category.slug,
     world: raw.world.slug as WorldId,
     name: raw.name,
+    internalCode: raw.internalCode ?? undefined,
     availableSizes: raw.availableSizes.map((s) => s.slug),
     finishes: raw.finishes.map((f) => f.slug as FinishId),
     blurb: raw.blurb,

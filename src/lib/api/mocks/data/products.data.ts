@@ -7,6 +7,7 @@ export const productsData: Omit<Product, "images">[] = [
     cat: "jesus",
     world: "religioso",
     name: "Jesús · Sagrado Corazón",
+    internalCode: "JSC 1",
     availableSizes: ["r-10", "r-15", "r-20", "r-30", "r-40"],
     finishes: ["crudo", "pintada"],
     blurb: "Imagen clásica del Sagrado Corazón, molde de alta definición.",

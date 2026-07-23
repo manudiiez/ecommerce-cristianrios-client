@@ -166,6 +166,7 @@ export function ProductDetailView({
           </span>
           <h1 className="display">{product.name}</h1>
           <div style={{ display: "flex", gap: 8, margin: "4px 0 0", flexWrap: "wrap" }}>
+            {product.internalCode && <Pill kind="outline">{product.internalCode}</Pill>}
             {product.tag && <Pill kind={worldAccent(product.world)}>{product.tag}</Pill>}
             {product.discount && <Pill kind="sale">{product.discount.label}</Pill>}
           </div>
