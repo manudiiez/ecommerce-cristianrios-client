@@ -39,8 +39,10 @@ export const catalogMock: CatalogService = {
     await delay();
     return finishesData;
   },
-  async getWhatsappItems(catId) {
+  async getWhatsappItems(filters) {
     await delay();
-    return catId ? allWhatsappItems.filter((i) => i.cat === catId) : allWhatsappItems;
+    return allWhatsappItems.filter(
+      (i) => (!filters?.cat || i.cat === filters.cat) && (!filters?.world || i.world === filters.world),
+    );
   },
 };

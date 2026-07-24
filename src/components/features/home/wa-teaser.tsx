@@ -3,7 +3,7 @@ import type { Category } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
 
 export function WaTeaser({ categories }: { categories: Category[] }) {
-  const wa = categories.filter((c) => c.mode === "whatsapp");
+  const wa = categories.filter((c) => c.mode === "whatsapp" && c.world !== "india");
   return (
     <section className="section">
       <div className="wrap">

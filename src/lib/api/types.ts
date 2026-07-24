@@ -29,9 +29,13 @@ export interface CategoryDiscount {
   label: string;
 }
 
+/** world es WorldSlug (no WorldId) porque India también tiene categorías
+ * mode:"whatsapp". India nunca tiene mode:"catalog", así que el código que
+ * asume categorías de catálogo (ShopCatalog, getSizesForWorld, etc.) sigue
+ * pudiendo tratar ese caso como WorldId con un cast puntual. */
 export interface Category {
   id: string;
-  world: WorldId;
+  world: WorldSlug;
   name: string;
   count: number;
   mode: CategoryMode;
@@ -210,11 +214,18 @@ export interface ProductFilters {
   world?: WorldId;
 }
 
+export interface WhatsAppItemFilters {
+  cat?: string;
+  world?: WorldSlug;
+}
+
 export interface WhatsAppItem {
   id: string;
   cat: string;
+  world: WorldSlug;
   name: string;
   blurb: string;
+  price?: number | null;
   waMessage: string;
   image: Media | null;
 }

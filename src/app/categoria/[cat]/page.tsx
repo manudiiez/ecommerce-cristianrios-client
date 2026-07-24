@@ -7,6 +7,7 @@ import { WhatsappCategory } from "@/components/features/catalog/whatsapp-categor
 import { Pill } from "@/components/ui/pill";
 import { Ico } from "@/components/ui/icon";
 import { api } from "@/lib/api";
+import type { WorldId } from "@/lib/api";
 import { worldAccent } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
@@ -22,19 +23,23 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
   const w = worlds.find((x) => x.id === category.world)!;
 
   if (category.mode === "whatsapp") {
-    const [items, store] = await Promise.all([api.catalog.getWhatsappItems(catId), api.store.get()]);
+    const [items, store] = await Promise.all([api.catalog.getWhatsappItems({ cat: catId }), api.store.get()]);
     return <WhatsappCategory category={category} world={w} items={items} store={store} />;
   }
+
+  // Seguro: solo llegamos acá si category.mode === "catalog", y India nunca tiene
+  // categorías de catálogo, así que category.world es religioso|holistico.
+  const catalogWorld = category.world as WorldId;
 
   const [categories, products, allSizes, finishes, worldSizes] = await Promise.all([
     api.catalog.getCategories(),
     api.products.getAll({ cat: catId }),
     api.catalog.getAllSizes(),
     api.catalog.getFinishes(),
-    api.catalog.getSizesForWorld(category.world),
+    api.catalog.getSizesForWorld(catalogWorld),
   ]);
   const siblings = categories.filter((x) => x.world === category.world && x.mode === "catalog");
-  const accent = worldAccent(category.world);
+  const accent = worldAccent(catalogWorld);
 
   return (
     <main className="animate-fade-in" id="main">
@@ -96,7 +101,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
         {products.length > 0 ? (
           <ShopCatalog
             products={products}
-            world={category.world}
+            world={catalogWorld}
             worldSizes={worldSizes}
             allSizes={allSizes}
             finishes={finishes}

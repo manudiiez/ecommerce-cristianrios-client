@@ -108,8 +108,10 @@ export interface PayloadWhatsAppItem {
   id: number;
   name: string;
   category: { id: number; slug: string; name: string };
+  world: { slug: string };
   blurb?: string | null;
   waMessage?: string | null;
+  price?: number | null;
   image?: PayloadMedia | null;
 }
 
@@ -120,7 +122,7 @@ export function mapWorld(raw: PayloadWorld): World {
 export function mapCategory(raw: PayloadCategory): Category {
   return {
     id: raw.slug,
-    world: raw.world.slug as WorldId,
+    world: raw.world.slug as WorldSlug,
     name: raw.name,
     count: raw.count,
     mode: raw.mode,
@@ -201,8 +203,10 @@ export function mapWhatsAppItem(raw: PayloadWhatsAppItem): WhatsAppItem {
   return {
     id: String(raw.id),
     cat: raw.category.slug,
+    world: raw.world.slug as WorldSlug,
     name: raw.name,
     blurb: raw.blurb ?? "",
+    price: raw.price ?? null,
     waMessage: raw.waMessage?.trim() || defaultWaMessage(raw.name, raw.category.name),
     image: raw.image ? mapMedia(raw.image) : null,
   };

@@ -7,7 +7,7 @@ import type {
 } from "../payload/adapters";
 import { mapCategory, mapFinish, mapSize, mapWhatsAppItem, mapWorld } from "../payload/adapters";
 import { payloadFindOneBySlug, payloadList } from "../payload/client";
-import type { Category, Finish, FinishId, Size, WhatsAppItem, World, WorldId } from "../types";
+import type { Category, Finish, FinishId, Size, WhatsAppItem, WhatsAppItemFilters, World, WorldId } from "../types";
 
 export interface CatalogService {
   getWorlds(): Promise<World[]>;
@@ -16,7 +16,7 @@ export interface CatalogService {
   getSizesForWorld(world: WorldId): Promise<Size[]>;
   getAllSizes(): Promise<Record<string, Size>>;
   getFinishes(): Promise<Record<FinishId, Finish>>;
-  getWhatsappItems(catId?: string): Promise<WhatsAppItem[]>;
+  getWhatsappItems(filters?: WhatsAppItemFilters): Promise<WhatsAppItem[]>;
 }
 
 async function findCategoryIdBySlug(slug: string): Promise<number | null> {
@@ -51,12 +51,13 @@ export const catalogService: CatalogService = {
     const finishes = docs.map(mapFinish);
     return Object.fromEntries(finishes.map((f) => [f.id, f])) as Record<FinishId, Finish>;
   },
-  async getWhatsappItems(catId) {
-    let where: Record<string, string> = {};
-    if (catId) {
-      const categoryId = await findCategoryIdBySlug(catId);
+  async getWhatsappItems(filters) {
+    const where: Record<string, string> = {};
+    if (filters?.world) where["where[world.slug][equals]"] = filters.world;
+    if (filters?.cat) {
+      const categoryId = await findCategoryIdBySlug(filters.cat);
       if (categoryId == null) return [];
-      where = { "where[category][equals]": String(categoryId) };
+      where["where[category][equals]"] = String(categoryId);
     }
     const docs = await payloadList<PayloadWhatsAppItem>("whatsapp-items", { depth: "1", ...where });
     return docs.map(mapWhatsAppItem);

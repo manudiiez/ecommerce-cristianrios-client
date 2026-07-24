@@ -1,18 +1,21 @@
+import Link from "next/link";
 import { Crumb } from "@/components/features/catalog/crumb";
+import { WhatsappItemsGrid } from "@/components/features/catalog/whatsapp-items-grid";
 import { Ico } from "@/components/ui/icon";
 import { LinkButton } from "@/components/ui/button";
-import { Placeholder } from "@/components/ui/placeholder";
 import { pillBase } from "@/components/ui/pill";
 import { api } from "@/lib/api";
 import { cn, waLink } from "@/lib/utils";
 
 export default async function IndiaPage() {
-  const [worlds, items, store] = await Promise.all([
+  const [worlds, categories, items, store] = await Promise.all([
     api.catalog.getWorlds(),
-    api.catalog.getWhatsappItems("india"),
+    api.catalog.getCategories(),
+    api.catalog.getWhatsappItems({ world: "india" }),
     api.store.get(),
   ]);
   const world = worlds.find((w) => w.id === "india")!;
+  const waCats = categories.filter((c) => c.world === "india" && c.mode === "whatsapp");
   const consulta = `¡Hola ${store.name}! Quería ver el catálogo completo de Mundo India.\n¿Qué productos importados tenés disponibles?`;
 
   return (
@@ -47,32 +50,37 @@ export default async function IndiaPage() {
             </p>
           </div>
         </div>
+
+        {waCats.length > 0 && (
+          <div style={{ marginTop: 10, marginBottom: 30 }}>
+            <div className="sec-head" style={{ marginBottom: 18 }}>
+              <div>
+                <span className="kicker">Categorías</span>
+                <h2 style={{ fontSize: 26, margin: "4px 0 0" }}>Explorá por tipo de producto</h2>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-[10px]">
+              {waCats.map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/categoria/${c.id}`}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-dashed border-line-strong bg-surface py-[9px] px-[15px] text-[13.5px] font-semibold transition duration-150 hover:border-ink"
+                >
+                  <Ico.wa style={{ fontSize: 16, color: "#25D366" }} /> {c.name}{" "}
+                  <span className="font-medium text-ink-soft">· {c.count}+ opciones</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="sec-head" style={{ marginTop: 10 }}>
           <div>
             <span className="kicker">Una probadita</span>
             <h2 style={{ fontSize: 30 }}>Algo de lo que suele llegar</h2>
           </div>
         </div>
-        <div className="wa-gallery" style={{ marginBottom: 40 }}>
-          {items.map((item, i) => (
-            <a
-              key={item.id}
-              className="wa-tile"
-              href={waLink(store.whatsapp, item.waMessage)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Placeholder world="india" cat={item.cat} label={item.name} offset={i} media={item.image} />
-              <span className="nm">{item.name}</span>
-              <span className="text-ink-soft" style={{ fontSize: 12.5, lineHeight: 1.45, display: "block" }}>
-                {item.blurb}
-              </span>
-              <span className="text-ink-soft" style={{ fontSize: 12.5, display: "inline-flex", gap: 6, alignItems: "center" }}>
-                <Ico.wa style={{ fontSize: 13, color: "#25D366" }} /> Consultar
-              </span>
-            </a>
-          ))}
-        </div>
+        <WhatsappItemsGrid items={items} store={store} world="india" />
       </div>
     </main>
   );
