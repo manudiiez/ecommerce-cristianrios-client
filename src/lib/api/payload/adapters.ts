@@ -17,6 +17,7 @@ import type {
   WhatsAppItem,
   World,
   WorldId,
+  WorldSlug,
 } from "../types";
 
 export interface PayloadWorld {
@@ -24,7 +25,7 @@ export interface PayloadWorld {
   name: string;
   kicker: string;
   blurb: string;
-  accent: "clay" | "rose";
+  accent: "clay" | "rose" | "spice";
 }
 
 export interface PayloadCategory {
@@ -112,7 +113,7 @@ export interface PayloadWhatsAppItem {
 }
 
 export function mapWorld(raw: PayloadWorld): World {
-  return { id: raw.slug as WorldId, name: raw.name, kicker: raw.kicker, blurb: raw.blurb, accent: raw.accent };
+  return { id: raw.slug as WorldSlug, name: raw.name, kicker: raw.kicker, blurb: raw.blurb, accent: raw.accent };
 }
 
 export function mapCategory(raw: PayloadCategory): Category {

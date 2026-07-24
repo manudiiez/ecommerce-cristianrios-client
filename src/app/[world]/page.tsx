@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { WorldId } from "@/lib/api";
 import { Crumb } from "@/components/features/catalog/crumb";
+import { IndiaCta } from "@/components/features/catalog/india-cta";
 import { ShopCatalog } from "@/components/features/catalog/shop-catalog";
 import { Ico } from "@/components/ui/icon";
 import { api } from "@/lib/api";
@@ -48,6 +49,9 @@ export default async function WorldPage({ params }: { params: Promise<{ world: s
       </div>
 
       <div className="mx-auto max-w-[1240px] px-7 max-[640px]:px-[18px] section" style={{ paddingTop: 28 }}>
+        <div style={{ marginBottom: 14 }}>
+          <IndiaCta />
+        </div>
         <ShopCatalog
           products={products}
           world={world}

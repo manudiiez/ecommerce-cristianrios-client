@@ -38,6 +38,10 @@ export function Drawer({ open, onClose, store }: DrawerProps) {
           <span className="inline-block h-2 w-2 rounded-full bg-rose"></span>
           Regalería Holística
         </Link>
+        <Link href="/india" className="flex items-center gap-2 text-[15px] font-bold" onClick={onClose}>
+          <span className="inline-block h-2 w-2 rounded-full bg-spice"></span>
+          Mundo India
+        </Link>
 
         <hr className="my-[14px] h-px border-0 bg-line" />
         <Link href="/kits" className={navLinkClass} onClick={onClose}>

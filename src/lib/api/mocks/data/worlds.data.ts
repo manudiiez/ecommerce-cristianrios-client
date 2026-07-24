@@ -17,4 +17,12 @@ export const worldsData: World[] = [
       "Budas, elefantes, fuentes y hornillos para acompañar tus rituales. Y una selección de aromáticos que atendemos personalmente por WhatsApp.",
     accent: "rose",
   },
+  {
+    id: "india",
+    name: "Mundo India",
+    kicker: "Traído de la India",
+    blurb:
+      "Una selección chica de productos importados de la India, que rotamos por temporada. El catálogo completo lo pasamos al día por WhatsApp.",
+    accent: "spice",
+  },
 ];

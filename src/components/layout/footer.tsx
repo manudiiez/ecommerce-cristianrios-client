@@ -90,6 +90,11 @@ export function Footer({ categories, store }: FooterProps) {
                 Cómo comprar
               </Link>
             </li>
+            <li>
+              <Link href="/india" className={linkClass}>
+                Mundo India
+              </Link>
+            </li>
             <li style={{ marginTop: 8, opacity: 0.8 }}>{store.whatsappDisplay ?? store.whatsapp}</li>
             <li style={{ opacity: 0.8 }}>{store.email}</li>
             {store.instagram && <li style={{ opacity: 0.8 }}>{store.instagram}</li>}

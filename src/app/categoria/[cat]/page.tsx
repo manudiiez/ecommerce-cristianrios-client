@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Crumb } from "@/components/features/catalog/crumb";
+import { IndiaCta } from "@/components/features/catalog/india-cta";
 import { ShopCatalog } from "@/components/features/catalog/shop-catalog";
 import { WhatsappCategory } from "@/components/features/catalog/whatsapp-category";
 import { Pill } from "@/components/ui/pill";
@@ -83,6 +84,9 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
       </div>
 
       <div className="mx-auto max-w-[1240px] px-7 max-[640px]:px-[18px] section" style={{ paddingTop: 26 }}>
+        <div style={{ marginBottom: 14 }}>
+          <IndiaCta />
+        </div>
         <div className="sec-head" style={{ marginBottom: 16, alignItems: "center" }}>
           <p className="text-ink-soft" style={{ fontSize: 13, margin: 0, display: "inline-flex", gap: 7, alignItems: "center" }}>
             <Ico.ruler style={{ fontSize: 15 }} /> Organizado por tamaño

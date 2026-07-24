@@ -9,12 +9,17 @@ export interface Store {
 
 export type WorldId = "religioso" | "holistico";
 
+/** World.id admite además "india": un mundo sin productos con talle, solo
+ * consultable por WhatsApp (ver WhatsAppItem). No se ensancha WorldId
+ * porque Product/Category/Kit/getSizesForWorld asumen solo religioso|holistico. */
+export type WorldSlug = WorldId | "india";
+
 export interface World {
-  id: WorldId;
+  id: WorldSlug;
   name: string;
   kicker: string;
   blurb: string;
-  accent: "clay" | "rose";
+  accent: "clay" | "rose" | "spice";
 }
 
 export type CategoryMode = "catalog" | "whatsapp";

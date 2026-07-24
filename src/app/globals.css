@@ -25,6 +25,11 @@
   --color-flash: #e0452f;
   --color-flash-ink: #ffffff;
 
+  /* sub-paleta Mundo India (especias), sigue el patrón deep/soft de clay/rose */
+  --color-spice: #d9871f;
+  --color-spice-deep: #9a5a13;
+  --color-spice-soft: #f6e6cf;
+
   /* sub-paleta WhatsApp (verde de marca), sigue el patrón deep/soft de clay/rose */
   --color-whatsapp: #25d366;
   --color-whatsapp-deep: #07331b;
@@ -442,6 +447,104 @@
     border-left: 3px solid var(--color-whatsapp);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
+  }
+
+  /* Franja "Mundo India" debajo del hero de home — gradiente sólido, sin
+     textura (a diferencia de wa-hero/india-hero, es una barra angosta). */
+  .india-bar {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    background: linear-gradient(100deg, #7a2e12, #b5561d 55%, var(--color-spice));
+    color: #fff;
+    padding: 15px 24px;
+    cursor: pointer;
+  }
+  .india-bar .ib-txt {
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .india-bar .ib-txt b {
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .india-bar .ib-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 999px;
+    padding: 8px 16px;
+    transition: gap 0.2s, background 0.15s;
+  }
+  .india-bar:hover .ib-go {
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.26);
+  }
+
+  /* Botón chico de cross-promoción a Mundo India, usado en las páginas de
+     mundo/categoría (religioso, holístico). */
+  .india-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    border: 1px solid #e6c58f;
+    background: #fbf1e0;
+    color: var(--color-spice-deep);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .india-cta:hover {
+    background: var(--color-spice-soft);
+    border-color: var(--color-spice);
+  }
+  .india-cta .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-spice);
+  }
+
+  /* Hero de la página /india: mismo patrón que wa-hero (gradiente + textura
+     de ruido en pseudo-elemento), con los colores de la sub-paleta India. */
+  .india-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    color: #fff;
+    padding: 46px;
+    margin: 16px 0 34px;
+    background: linear-gradient(140deg, #7a2e12 0%, #b5561d 52%, var(--color-spice) 100%);
+  }
+  .india-hero .tex {
+    position: absolute;
+    inset: 0;
+    opacity: 0.14;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .india-hero h1 {
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(30px, 4vw, 46px);
+    margin: 12px 0 10px;
+  }
+  .india-hero p {
+    position: relative;
+    max-width: 56ch;
+    opacity: 0.95;
+    margin: 0 0 24px;
   }
 
   /* Zona flash oscura: blobs difuminados + patrón de rayas repetido — no

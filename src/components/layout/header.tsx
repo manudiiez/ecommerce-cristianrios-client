@@ -40,6 +40,9 @@ export function Header({ onMenu, store }: { onMenu: () => void; store: Store }) 
           <Link href="/holistico" className={active(isWorld("holistico"))}>
             Regalería Holística
           </Link>
+          <Link href="/india" className={active(pathname === "/india")}>
+            Mundo India
+          </Link>
           <Link href="/kits" className={active(pathname?.startsWith("/kits") ?? false)}>
             Kits
           </Link>
@@ -81,6 +84,10 @@ export function Header({ onMenu, store }: { onMenu: () => void; store: Store }) 
           <div className="h-[18px] w-px bg-line-strong"></div>
           <Link href="/holistico" className="flex items-center gap-2 font-medium text-ink-soft hover:text-ink">
             <span className="h-2 w-2 rounded-full bg-rose"></span> Regalería Holística
+          </Link>
+          <div className="h-[18px] w-px bg-line-strong"></div>
+          <Link href="/india" className="flex items-center gap-2 font-medium text-ink-soft hover:text-ink">
+            <span className="h-2 w-2 rounded-full bg-spice"></span> Mundo India
           </Link>
           <div style={{ marginLeft: "auto", display: "flex", gap: 18, color: "var(--color-ink-soft)", fontSize: 12.5 }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>

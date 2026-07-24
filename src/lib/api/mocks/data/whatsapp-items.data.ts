@@ -23,4 +23,11 @@ export const whatsappItemsData: Omit<WhatsAppItem, "image">[] = [
   { id: "incienso-cono", cat: "inciensos", name: "Incienso en cono", blurb: "Set de conos de incienso surtidos.", waMessage: "¡Hola! Me interesa: Incienso en cono (Inciensos). ¿Tenés stock?" },
   { id: "incienso-importado", cat: "inciensos", name: "Importado", blurb: "Selección de inciensos importados.", waMessage: "¡Hola! Me interesa: Importado (Inciensos). ¿Tenés stock?" },
   { id: "incienso-herbal", cat: "inciensos", name: "Sahumo herbal", blurb: "Mezcla herbal para sahumar.", waMessage: "¡Hola! Me interesa: Sahumo herbal (Inciensos). ¿Tenés stock?" },
+
+  { id: "india-pashmina", cat: "india", name: "Pashminas y telas", blurb: "Chales y telas estampadas. Diseños y colores que van rotando por temporada.", waMessage: "¡Hola! Me interesa: Pashminas y telas (Mundo India). ¿Tenés stock?" },
+  { id: "india-bijou", cat: "india", name: "Bijouterie artesanal", blurb: "Anillos, pulseras y aros en bronce y piedras naturales.", waMessage: "¡Hola! Me interesa: Bijouterie artesanal (Mundo India). ¿Tenés stock?" },
+  { id: "india-tapiz", cat: "india", name: "Tapices mandala", blurb: "Tapices y mantas de pared en algodón, estampados a mano.", waMessage: "¡Hola! Me interesa: Tapices mandala (Mundo India). ¿Tenés stock?" },
+  { id: "india-cuencos", cat: "india", name: "Cuencos tibetanos", blurb: "Cuencos de metal para sonido, meditación y relajación.", waMessage: "¡Hola! Me interesa: Cuencos tibetanos (Mundo India). ¿Tenés stock?" },
+  { id: "india-aceites", cat: "india", name: "Aceites esenciales", blurb: "Esencias naturales importadas, en fragancias variadas.", waMessage: "¡Hola! Me interesa: Aceites esenciales (Mundo India). ¿Tenés stock?" },
+  { id: "india-te", cat: "india", name: "Set de té chai", blurb: "Mezcla de especias y té negro, al estilo masala chai.", waMessage: "¡Hola! Me interesa: Set de té chai (Mundo India). ¿Tenés stock?" },
 ];
