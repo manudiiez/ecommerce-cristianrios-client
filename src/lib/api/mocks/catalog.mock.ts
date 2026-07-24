@@ -17,7 +17,7 @@ const allWhatsappItems: WhatsAppItem[] = whatsappItemsData.map((item, i) => ({
 export const catalogMock: CatalogService = {
   async getWorlds() {
     await delay();
-    return worldsData;
+    return [...worldsData].sort((a, b) => a.order - b.order);
   },
   async getCategories() {
     await delay();

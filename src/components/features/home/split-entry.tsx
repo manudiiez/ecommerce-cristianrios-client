@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { Category, Store, World } from "@/lib/api";
+import { getHeroWorlds } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
@@ -55,9 +56,11 @@ export function SplitEntry({ worlds, categories, store }: SplitEntryProps) {
     );
   };
 
+  const [w1, w2] = getHeroWorlds(worlds);
+
   return (
     <section className="split-entry">
-      {half(worlds[0])}
+      {half(w1)}
       <div className="absolute top-0 bottom-0 left-1/2 z-3 flex -translate-x-1/2 items-center pointer-events-none max-[820px]:static max-[820px]:left-0 max-[820px]:right-0 max-[820px]:-my-7 max-[820px]:translate-x-0 max-[820px]:translate-y-0 max-[820px]:justify-center">
         <div className="pointer-events-auto flex w-[132px] flex-col items-center gap-1 rounded-full border border-line bg-paper py-[22px] px-4 text-center shadow-[0_20px_50px_-18px_rgba(0,0,0,.5)] max-[820px]:w-auto max-[820px]:flex-row max-[820px]:gap-[10px] max-[820px]:py-3 max-[820px]:px-5">
           <Image src="/logo-hanna.png" alt={store.name} width={56} height={56} className="h-14 w-14 object-contain max-[820px]:h-9 max-[820px]:w-9" />
@@ -65,7 +68,7 @@ export function SplitEntry({ worlds, categories, store }: SplitEntryProps) {
           <span className="text-[9.5px] tracking-[0.14em] text-ink-soft uppercase max-[820px]:hidden">Elegí tu mundo</span>
         </div>
       </div>
-      {half(worlds[1])}
+      {half(w2)}
     </section>
   );
 }

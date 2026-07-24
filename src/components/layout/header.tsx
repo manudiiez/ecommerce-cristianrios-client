@@ -3,10 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { Store } from "@/lib/api";
+import { Fragment } from "react";
+import type { Store, World } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
 import { useCart } from "@/hooks/use-cart";
 import { cn } from "@/lib/utils";
+
+const accentBg: Record<World["accent"], string> = { clay: "bg-clay", rose: "bg-rose", spice: "bg-spice" };
 
 function Logo({ store, onClick }: { store: Store; onClick?: () => void }) {
   return (
@@ -23,26 +26,23 @@ function Logo({ store, onClick }: { store: Store; onClick?: () => void }) {
 const navLinkClass =
   "rounded py-2 px-[13px] text-[13.5px] font-medium text-ink-soft cursor-pointer transition duration-150 whitespace-nowrap hover:text-ink hover:bg-paper-2";
 
-export function Header({ onMenu, store }: { onMenu: () => void; store: Store }) {
+export function Header({ onMenu, store, worlds }: { onMenu: () => void; store: Store; worlds: World[] }) {
   const cart = useCart();
   const pathname = usePathname();
   const isWorld = (world: string) => pathname === `/${world}`;
   const active = (test: boolean) => cn(navLinkClass, test && "text-ink");
+  const sortedWorlds = [...worlds].sort((a, b) => a.order - b.order);
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-[color-mix(in_oklab,var(--color-paper)_88%,transparent)] backdrop-blur-[14px] backdrop-saturate-[1.4]">
       <div className="mx-auto flex h-[70px] max-w-[1240px] items-center gap-[18px] px-7 max-[640px]:px-[18px]">
         <Logo store={store} />
         <nav className="ml-auto flex items-center gap-1 max-[860px]:hidden">
-          <Link href="/religioso" className={active(isWorld("religioso"))}>
-            Religioso
-          </Link>
-          <Link href="/holistico" className={active(isWorld("holistico"))}>
-            Regalería Holística
-          </Link>
-          <Link href="/india" className={active(pathname === "/india")}>
-            Mundo India
-          </Link>
+          {sortedWorlds.map((w) => (
+            <Link key={w.id} href={`/${w.id}`} className={active(isWorld(w.id))}>
+              {w.name}
+            </Link>
+          ))}
           <Link href="/kits" className={active(pathname?.startsWith("/kits") ?? false)}>
             Kits
           </Link>
@@ -78,17 +78,14 @@ export function Header({ onMenu, store }: { onMenu: () => void; store: Store }) 
       </div>
       <div className="border-t border-line max-[860px]:hidden">
         <div className="mx-auto flex h-11 max-w-[1240px] items-center gap-[26px] px-7 text-[13px] max-[640px]:px-[18px]">
-          <Link href="/religioso" className="flex items-center gap-2 font-medium text-ink-soft hover:text-ink">
-            <span className="h-2 w-2 rounded-full bg-clay"></span> Religioso
-          </Link>
-          <div className="h-[18px] w-px bg-line-strong"></div>
-          <Link href="/holistico" className="flex items-center gap-2 font-medium text-ink-soft hover:text-ink">
-            <span className="h-2 w-2 rounded-full bg-rose"></span> Regalería Holística
-          </Link>
-          <div className="h-[18px] w-px bg-line-strong"></div>
-          <Link href="/india" className="flex items-center gap-2 font-medium text-ink-soft hover:text-ink">
-            <span className="h-2 w-2 rounded-full bg-spice"></span> Mundo India
-          </Link>
+          {sortedWorlds.map((w, i) => (
+            <Fragment key={w.id}>
+              {i > 0 && <div className="h-[18px] w-px bg-line-strong"></div>}
+              <Link href={`/${w.id}`} className="flex items-center gap-2 font-medium text-ink-soft hover:text-ink">
+                <span className={cn("h-2 w-2 rounded-full", accentBg[w.accent])}></span> {w.name}
+              </Link>
+            </Fragment>
+          ))}
           <div style={{ marginLeft: "auto", display: "flex", gap: 18, color: "var(--color-ink-soft)", fontSize: 12.5 }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
               <Ico.truck style={{ fontSize: 15 }} /> Envíos a todo el país

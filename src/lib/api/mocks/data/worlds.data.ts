@@ -8,6 +8,7 @@ export const worldsData: World[] = [
     blurb:
       "Figuras e imágenes sagradas en yeso. Cada pieza puede pedirse en distintos tamaños y terminación: sin pintar, lista para tu taller, o pintada a mano.",
     accent: "clay",
+    order: 1,
   },
   {
     id: "holistico",
@@ -16,6 +17,7 @@ export const worldsData: World[] = [
     blurb:
       "Budas, elefantes, fuentes y hornillos para acompañar tus rituales. Y una selección de aromáticos que atendemos personalmente por WhatsApp.",
     accent: "rose",
+    order: 2,
   },
   {
     id: "india",
@@ -24,5 +26,6 @@ export const worldsData: World[] = [
     blurb:
       "Una selección chica de productos importados de la India, que rotamos por temporada. El catálogo completo lo pasamos al día por WhatsApp.",
     accent: "spice",
+    order: 3,
   },
 ];

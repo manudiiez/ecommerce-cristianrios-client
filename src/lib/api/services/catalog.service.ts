@@ -1,3 +1,4 @@
+import { WORLDS_REVALIDATE_SECONDS } from "../config";
 import type {
   PayloadCategory,
   PayloadFinish,
@@ -26,7 +27,7 @@ async function findCategoryIdBySlug(slug: string): Promise<number | null> {
 
 export const catalogService: CatalogService = {
   async getWorlds() {
-    const docs = await payloadList<PayloadWorld>("worlds");
+    const docs = await payloadList<PayloadWorld>("worlds", { sort: "order" }, { revalidate: WORLDS_REVALIDATE_SECONDS });
     return docs.map(mapWorld);
   },
   async getCategories() {

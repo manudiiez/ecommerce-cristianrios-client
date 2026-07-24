@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { Category, Store } from "@/lib/api";
+import type { Category, Store, World } from "@/lib/api";
+import { getHeroWorlds } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
 import { LinkButton } from "@/components/ui/button";
 import { mailLink, waLink } from "@/lib/utils";
@@ -7,15 +8,17 @@ import { mailLink, waLink } from "@/lib/utils";
 interface FooterProps {
   categories: Category[];
   store: Store;
+  worlds: World[];
 }
 
 const h5Class = "mb-3.5 text-xs tracking-[0.14em] text-paper uppercase";
 const ulClass = "flex flex-col gap-[9px] text-sm list-none m-0 p-0";
 const linkClass = "cursor-pointer hover:text-paper";
 
-export function Footer({ categories, store }: FooterProps) {
-  const relig = categories.filter((c) => c.world === "religioso").slice(0, 5);
-  const holi = categories.filter((c) => c.world === "holistico");
+export function Footer({ categories, store, worlds }: FooterProps) {
+  const [w1, w2] = getHeroWorlds(worlds);
+  const relig = categories.filter((c) => c.world === w1.id).slice(0, 5);
+  const holi = categories.filter((c) => c.world === w2.id);
 
   return (
     <footer className="mt-[70px] bg-ink text-[color-mix(in_oklab,var(--color-paper)_80%,transparent)]">
@@ -48,7 +51,7 @@ export function Footer({ categories, store }: FooterProps) {
           </div>
         </div>
         <div>
-          <h5 className={h5Class}>Religioso</h5>
+          <h5 className={h5Class}>{w1.name}</h5>
           <ul className={ulClass}>
             {relig.map((c) => (
               <li key={c.id}>
@@ -60,7 +63,7 @@ export function Footer({ categories, store }: FooterProps) {
           </ul>
         </div>
         <div>
-          <h5 className={h5Class}>Holístico</h5>
+          <h5 className={h5Class}>{w2.name}</h5>
           <ul className={ulClass}>
             {holi.map((c) => (
               <li key={c.id}>

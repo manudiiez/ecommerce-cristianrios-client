@@ -26,6 +26,7 @@ export interface PayloadWorld {
   kicker: string;
   blurb: string;
   accent: "clay" | "rose" | "spice";
+  order: number;
 }
 
 export interface PayloadCategory {
@@ -116,7 +117,14 @@ export interface PayloadWhatsAppItem {
 }
 
 export function mapWorld(raw: PayloadWorld): World {
-  return { id: raw.slug as WorldSlug, name: raw.name, kicker: raw.kicker, blurb: raw.blurb, accent: raw.accent };
+  return {
+    id: raw.slug as WorldSlug,
+    name: raw.name,
+    kicker: raw.kicker,
+    blurb: raw.blurb,
+    accent: raw.accent,
+    order: raw.order,
+  };
 }
 
 export function mapCategory(raw: PayloadCategory): Category {

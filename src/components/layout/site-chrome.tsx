@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import type { Category, FlashDeal, Store } from "@/lib/api";
+import type { Category, FlashDeal, Store, World } from "@/lib/api";
 import { Toast } from "@/components/ui/toast";
 import { useCart } from "@/hooks/use-cart";
 import { Drawer } from "./drawer";
@@ -12,13 +12,14 @@ import { Footer } from "./footer";
 import { Header } from "./header";
 
 interface SiteChromeProps {
+  worlds: World[];
   categories: Category[];
   store: Store;
   soonestFlash: FlashDeal | null;
   children: ReactNode;
 }
 
-export function SiteChrome({ categories, store, soonestFlash, children }: SiteChromeProps) {
+export function SiteChrome({ worlds, categories, store, soonestFlash, children }: SiteChromeProps) {
   const pathname = usePathname();
   const cart = useCart();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -48,10 +49,10 @@ export function SiteChrome({ categories, store, soonestFlash, children }: SiteCh
   return (
     <>
       {showBar && soonestFlash && <FlashBar deal={soonestFlash} onClose={() => setBarOpen(false)} />}
-      <Header onMenu={() => setDrawerOpen(true)} store={store} />
-      <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} store={store} />
+      <Header onMenu={() => setDrawerOpen(true)} store={store} worlds={worlds} />
+      <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} store={store} worlds={worlds} />
       {children}
-      <Footer categories={categories} store={store} />
+      <Footer categories={categories} store={store} worlds={worlds} />
       <Toast msg={cart.toastMsg} />
       {showFab && soonestFlash && <FlashFab deal={soonestFlash} onClose={() => setFabClosed(true)} />}
     </>

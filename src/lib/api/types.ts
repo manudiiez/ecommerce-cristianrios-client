@@ -20,6 +20,7 @@ export interface World {
   kicker: string;
   blurb: string;
   accent: "clay" | "rose" | "spice";
+  order: number;
 }
 
 export type CategoryMode = "catalog" | "whatsapp";

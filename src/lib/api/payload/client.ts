@@ -46,15 +46,19 @@ export async function payloadFind<T>(collection: string, params: Record<string, 
   return data.docs;
 }
 
-export async function payloadList<T>(collection: string, params: Record<string, string> = {}): Promise<T[]> {
+export async function payloadList<T>(
+  collection: string,
+  params: Record<string, string> = {},
+  options: { revalidate?: number } = {},
+): Promise<T[]> {
   const docs: T[] = [];
   let page = 1;
   while (true) {
-    const data = await payloadFetch<PayloadListResponse<T>>(`/${collection}`, {
-      limit: "0",
-      ...params,
-      page: String(page),
-    });
+    const data = await payloadFetch<PayloadListResponse<T>>(
+      `/${collection}`,
+      { limit: "0", ...params, page: String(page) },
+      options,
+    );
     docs.push(...data.docs);
     if (!data.hasNextPage || !data.nextPage) break;
     page = data.nextPage;
