@@ -29,6 +29,7 @@ export interface PayloadWorld {
 }
 
 export interface PayloadCategory {
+  id: number;
   slug: string;
   name: string;
   world: { slug: string };
@@ -104,11 +105,11 @@ export interface PayloadProduct {
 }
 
 export interface PayloadWhatsAppItem {
-  id: string | number;
+  id: number;
   name: string;
-  category: { slug: string };
-  blurb: string;
-  waMessage: string;
+  category: { id: number; slug: string; name: string };
+  blurb?: string | null;
+  waMessage?: string | null;
   image?: PayloadMedia | null;
 }
 
@@ -190,13 +191,19 @@ export function mapProduct(raw: PayloadProduct): Product {
   };
 }
 
+function defaultWaMessage(name: string, categoryName?: string): string {
+  return categoryName
+    ? `¡Hola! Me interesa: ${name} (${categoryName}). ¿Tenés stock?`
+    : `¡Hola! Me interesa: ${name}. ¿Tenés stock?`;
+}
+
 export function mapWhatsAppItem(raw: PayloadWhatsAppItem): WhatsAppItem {
   return {
     id: String(raw.id),
     cat: raw.category.slug,
     name: raw.name,
-    blurb: raw.blurb,
-    waMessage: raw.waMessage,
+    blurb: raw.blurb ?? "",
+    waMessage: raw.waMessage?.trim() || defaultWaMessage(raw.name, raw.category.name),
     image: raw.image ? mapMedia(raw.image) : null,
   };
 }

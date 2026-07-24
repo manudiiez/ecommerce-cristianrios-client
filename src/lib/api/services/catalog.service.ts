@@ -19,6 +19,11 @@ export interface CatalogService {
   getWhatsappItems(catId?: string): Promise<WhatsAppItem[]>;
 }
 
+async function findCategoryIdBySlug(slug: string): Promise<number | null> {
+  const doc = await payloadFindOneBySlug<PayloadCategory>("categories", slug);
+  return doc?.id ?? null;
+}
+
 export const catalogService: CatalogService = {
   async getWorlds() {
     const docs = await payloadList<PayloadWorld>("worlds");
@@ -47,10 +52,13 @@ export const catalogService: CatalogService = {
     return Object.fromEntries(finishes.map((f) => [f.id, f])) as Record<FinishId, Finish>;
   },
   async getWhatsappItems(catId) {
-    const docs = await payloadList<PayloadWhatsAppItem>("whatsapp-items", {
-      depth: "1",
-      ...(catId ? { "where[category.slug][equals]": catId } : {}),
-    });
+    let where: Record<string, string> = {};
+    if (catId) {
+      const categoryId = await findCategoryIdBySlug(catId);
+      if (categoryId == null) return [];
+      where = { "where[category][equals]": String(categoryId) };
+    }
+    const docs = await payloadList<PayloadWhatsAppItem>("whatsapp-items", { depth: "1", ...where });
     return docs.map(mapWhatsAppItem);
   },
 };
