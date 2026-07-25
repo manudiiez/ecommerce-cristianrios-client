@@ -286,20 +286,20 @@
     transition: opacity 0.4s ease;
   }
   .split-half.religioso::before {
-    background:
-      radial-gradient(90% 80% at 30% 12%, color-mix(in oklab, var(--color-clay) 78%, #fff) 0, transparent 58%),
-      linear-gradient(155deg, var(--color-clay) 0%, var(--color-clay-deep) 78%, #5e3a1d 100%);
+    background-image: url("/hero-religioso.jpeg");
+    background-size: cover;
+    background-position: center;
   }
   .split-half.holistico::before {
-    background:
-      radial-gradient(90% 80% at 70% 12%, color-mix(in oklab, var(--color-rose) 82%, #fff) 0, transparent 58%),
-      linear-gradient(200deg, var(--color-rose) 0%, var(--color-rose-deep) 78%, #7a3a52 100%);
+    background-image: url("/hero-holistico.jpeg");
+    background-size: cover;
+    background-position: center;
   }
   .split-half.religioso::after {
-    background: linear-gradient(120deg, rgba(40, 24, 10, 0.42), rgba(40, 24, 10, 0) 70%);
+    background: color-mix(in oklab, var(--color-clay-deep) 58%, transparent);
   }
   .split-half.holistico::after {
-    background: linear-gradient(240deg, rgba(60, 24, 40, 0.4), rgba(60, 24, 40, 0) 70%);
+    background: color-mix(in oklab, var(--color-rose-deep) 58%, transparent);
   }
   .split-half .tex {
     position: absolute;
