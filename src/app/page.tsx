@@ -53,7 +53,7 @@ export default async function HomePage() {
       {soonestFlash && <FlashTeaser deal={soonestFlash} />}
       <KitsTeaser kits={kits} />
       <hr className="h-px border-0 bg-line" />
-      <WaTeaser categories={categories} />
+      <WaTeaser worlds={worlds} categories={categories} />
     </main>
   );
 }
