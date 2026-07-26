@@ -37,6 +37,7 @@ export function ProductCard({
           world={product.world}
           cat={product.cat}
           label={product.name}
+          id={product.id}
           media={media}
           variant="large"
           // Sobredimensionado ~1.6x sobre el ancho real de columna: con

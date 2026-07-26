@@ -37,7 +37,7 @@ export function FlashCarousel({ deals }: { deals: FlashDeal[] }) {
         <div className="fx-slide relative grid min-h-[380px] grid-cols-[1.05fr_1fr] overflow-hidden rounded-lg max-[760px]:grid-cols-1">
           <div className="stripes z-[1]"></div>
           <div className="fx-gallery relative max-[760px]:min-h-[220px]">
-            <Placeholder tint="#3a2a22" label={deal.name} offset={active} media={coverImage(deal.images)} variant="large" style={{ height: "100%" }} />
+            <Placeholder tint="#3a2a22" label={deal.name} id={deal.id} offset={active} media={coverImage(deal.images)} variant="large" style={{ height: "100%" }} />
             <div className="absolute top-[18px] left-[18px] z-[2]">
               <span className={cn(pillBase, pillKindClass.flash)}>−{pct}%</span>
             </div>
