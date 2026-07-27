@@ -49,7 +49,6 @@ export function ProductCard({
           className="group-hover:shadow-[var(--shadow-brand)]"
         />
         <div className="absolute top-3 right-3 z-[2] flex flex-col items-end gap-1.5">
-          {product.internalCode && <Pill kind="outline">{product.internalCode}</Pill>}
           {product.tag && <Pill kind={worldAccent(product.world)}>{product.tag}</Pill>}
           {fp.hasDiscount && product.discount && <Pill kind="sale">{product.discount.label}</Pill>}
           {!fp.hasDiscount && categoryHasDiscount && <Pill kind="sale">Oferta</Pill>}
@@ -74,6 +73,11 @@ export function ProductCard({
         )}
       </div>
       <div className="flex flex-col gap-[3px]">
+        {product.internalCode && (
+          <span className="self-start">
+            <Pill kind="outline">{product.internalCode}</Pill>
+          </span>
+        )}
         <span className="text-[11px] font-semibold tracking-[0.1em] text-ink-soft uppercase">{categoryName}</span>
         <span className="font-display text-lg leading-[1.15] font-medium">{product.name}</span>
         <div className="mt-0.5 flex items-baseline gap-2">
