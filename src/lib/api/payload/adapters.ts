@@ -17,6 +17,7 @@ import type {
   WhatsAppItem,
   World,
   WorldId,
+  WorldSlug,
 } from "../types";
 
 export interface PayloadWorld {
@@ -24,10 +25,12 @@ export interface PayloadWorld {
   name: string;
   kicker: string;
   blurb: string;
-  accent: "clay" | "rose";
+  accent: "clay" | "rose" | "spice";
+  order: number;
 }
 
 export interface PayloadCategory {
+  id: number;
   slug: string;
   name: string;
   world: { slug: string };
@@ -89,6 +92,7 @@ interface PayloadDiscount {
 export interface PayloadProduct {
   slug: string;
   name: string;
+  internalCode?: string | null;
   category: { slug: string };
   world: { slug: string };
   availableSizes: { slug: string }[];
@@ -102,22 +106,31 @@ export interface PayloadProduct {
 }
 
 export interface PayloadWhatsAppItem {
-  id: string | number;
+  id: number;
   name: string;
-  category: { slug: string };
-  blurb: string;
-  waMessage: string;
+  category: { id: number; slug: string; name: string };
+  world: { slug: string };
+  blurb?: string | null;
+  waMessage?: string | null;
+  price?: number | null;
   image?: PayloadMedia | null;
 }
 
 export function mapWorld(raw: PayloadWorld): World {
-  return { id: raw.slug as WorldId, name: raw.name, kicker: raw.kicker, blurb: raw.blurb, accent: raw.accent };
+  return {
+    id: raw.slug as WorldSlug,
+    name: raw.name,
+    kicker: raw.kicker,
+    blurb: raw.blurb,
+    accent: raw.accent,
+    order: raw.order,
+  };
 }
 
 export function mapCategory(raw: PayloadCategory): Category {
   return {
     id: raw.slug,
-    world: raw.world.slug as WorldId,
+    world: raw.world.slug as WorldSlug,
     name: raw.name,
     count: raw.count,
     mode: raw.mode,
@@ -176,6 +189,7 @@ export function mapProduct(raw: PayloadProduct): Product {
     cat: raw.category.slug,
     world: raw.world.slug as WorldId,
     name: raw.name,
+    internalCode: raw.internalCode ?? undefined,
     availableSizes: raw.availableSizes.map((s) => s.slug),
     finishes: raw.finishes.map((f) => f.slug as FinishId),
     blurb: raw.blurb,
@@ -187,13 +201,21 @@ export function mapProduct(raw: PayloadProduct): Product {
   };
 }
 
+function defaultWaMessage(name: string, categoryName?: string): string {
+  return categoryName
+    ? `¡Hola! Me interesa: ${name} (${categoryName}). ¿Tenés stock?`
+    : `¡Hola! Me interesa: ${name}. ¿Tenés stock?`;
+}
+
 export function mapWhatsAppItem(raw: PayloadWhatsAppItem): WhatsAppItem {
   return {
     id: String(raw.id),
     cat: raw.category.slug,
+    world: raw.world.slug as WorldSlug,
     name: raw.name,
-    blurb: raw.blurb,
-    waMessage: raw.waMessage,
+    blurb: raw.blurb ?? "",
+    price: raw.price ?? null,
+    waMessage: raw.waMessage?.trim() || defaultWaMessage(raw.name, raw.category.name),
     image: raw.image ? mapMedia(raw.image) : null,
   };
 }

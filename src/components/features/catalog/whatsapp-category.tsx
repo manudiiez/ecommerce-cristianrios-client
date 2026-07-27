@@ -1,8 +1,8 @@
 import type { Category, Store, WhatsAppItem, World } from "@/lib/api";
 import { Crumb } from "@/components/features/catalog/crumb";
+import { WhatsappItemsGrid } from "@/components/features/catalog/whatsapp-items-grid";
 import { Ico } from "@/components/ui/icon";
 import { LinkButton } from "@/components/ui/button";
-import { Placeholder } from "@/components/ui/placeholder";
 import { pillBase, pillKindClass } from "@/components/ui/pill";
 import { cn, waLink } from "@/lib/utils";
 
@@ -66,26 +66,7 @@ export function WhatsappCategory({
             <h2 style={{ fontSize: 30 }}>Lo que solemos tener</h2>
           </div>
         </div>
-        <div className="wa-gallery" style={{ marginBottom: 40 }}>
-          {items.map((item, i) => (
-            <a
-              key={item.id}
-              className="wa-tile"
-              href={waLink(store.whatsapp, item.waMessage)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Placeholder world={category.world} cat={category.id} label={item.name} offset={i} media={item.image} />
-              <span className="nm">{item.name}</span>
-              <span className="text-ink-soft" style={{ fontSize: 12, display: "block" }}>
-                {item.blurb}
-              </span>
-              <span className="text-ink-soft" style={{ fontSize: 12.5, display: "inline-flex", gap: 6, alignItems: "center" }}>
-                <Ico.wa style={{ fontSize: 13, color: "#25D366" }} /> Consultar
-              </span>
-            </a>
-          ))}
-        </div>
+        <WhatsappItemsGrid items={items} store={store} world={category.world} />
       </div>
     </main>
   );

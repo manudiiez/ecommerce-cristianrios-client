@@ -33,7 +33,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [categories, store, soonestFlash] = await Promise.all([
+  const [worlds, categories, store, soonestFlash] = await Promise.all([
+    api.catalog.getWorlds(),
     api.catalog.getCategories(),
     api.store.get(),
     api.flash.getSoonest(),
@@ -46,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Saltar al contenido
         </a>
         <CartProvider>
-          <SiteChrome categories={categories} store={store} soonestFlash={soonestFlash}>
+          <SiteChrome worlds={worlds} categories={categories} store={store} soonestFlash={soonestFlash}>
             {children}
           </SiteChrome>
         </CartProvider>

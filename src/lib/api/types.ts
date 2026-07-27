@@ -9,12 +9,18 @@ export interface Store {
 
 export type WorldId = "religioso" | "holistico";
 
+/** World.id admite además "india": un mundo sin productos con talle, solo
+ * consultable por WhatsApp (ver WhatsAppItem). No se ensancha WorldId
+ * porque Product/Category/Kit/getSizesForWorld asumen solo religioso|holistico. */
+export type WorldSlug = WorldId | "india";
+
 export interface World {
-  id: WorldId;
+  id: WorldSlug;
   name: string;
   kicker: string;
   blurb: string;
-  accent: "clay" | "rose";
+  accent: "clay" | "rose" | "spice";
+  order: number;
 }
 
 export type CategoryMode = "catalog" | "whatsapp";
@@ -24,9 +30,13 @@ export interface CategoryDiscount {
   label: string;
 }
 
+/** world es WorldSlug (no WorldId) porque India también tiene categorías
+ * mode:"whatsapp". India nunca tiene mode:"catalog", así que el código que
+ * asume categorías de catálogo (ShopCatalog, getSizesForWorld, etc.) sigue
+ * pudiendo tratar ese caso como WorldId con un cast puntual. */
 export interface Category {
   id: string;
-  world: WorldId;
+  world: WorldSlug;
   name: string;
   count: number;
   mode: CategoryMode;
@@ -90,6 +100,7 @@ export interface Product {
   cat: string;
   world: WorldId;
   name: string;
+  internalCode?: string;
   availableSizes: string[];
   finishes: FinishId[];
   blurb: string;
@@ -204,11 +215,18 @@ export interface ProductFilters {
   world?: WorldId;
 }
 
+export interface WhatsAppItemFilters {
+  cat?: string;
+  world?: WorldSlug;
+}
+
 export interface WhatsAppItem {
   id: string;
   cat: string;
+  world: WorldSlug;
   name: string;
   blurb: string;
+  price?: number | null;
   waMessage: string;
   image: Media | null;
 }

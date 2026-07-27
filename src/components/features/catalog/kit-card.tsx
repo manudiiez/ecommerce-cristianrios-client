@@ -18,6 +18,8 @@ export function KitCard({ kit }: { kit: Kit }) {
           world={kit.world}
           cat={kit.world === "religioso" ? "jesus" : "budas"}
           label="Kit"
+          id={kit.id}
+          kind="kit"
           media={coverImage(kit.images)}
           style={{ aspectRatio: "4/5" }}
           className="group-hover:shadow-[var(--shadow-brand)]"

@@ -17,7 +17,7 @@ const allWhatsappItems: WhatsAppItem[] = whatsappItemsData.map((item, i) => ({
 export const catalogMock: CatalogService = {
   async getWorlds() {
     await delay();
-    return worldsData;
+    return [...worldsData].sort((a, b) => a.order - b.order);
   },
   async getCategories() {
     await delay();
@@ -39,8 +39,10 @@ export const catalogMock: CatalogService = {
     await delay();
     return finishesData;
   },
-  async getWhatsappItems(catId) {
+  async getWhatsappItems(filters) {
     await delay();
-    return catId ? allWhatsappItems.filter((i) => i.cat === catId) : allWhatsappItems;
+    return allWhatsappItems.filter(
+      (i) => (!filters?.cat || i.cat === filters.cat) && (!filters?.world || i.world === filters.world),
+    );
   },
 };

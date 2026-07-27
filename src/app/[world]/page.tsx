@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { WorldId } from "@/lib/api";
 import { Crumb } from "@/components/features/catalog/crumb";
+import { IndiaCta } from "@/components/features/catalog/india-cta";
 import { ShopCatalog } from "@/components/features/catalog/shop-catalog";
+import { WhatsappItemsGrid } from "@/components/features/catalog/whatsapp-items-grid";
 import { Ico } from "@/components/ui/icon";
 import { api } from "@/lib/api";
 import { worldAccent } from "@/lib/pricing";
@@ -18,12 +20,14 @@ export default async function WorldPage({ params }: { params: Promise<{ world: s
   if (!WORLD_IDS.includes(worldParam as WorldId)) notFound();
   const world = worldParam as WorldId;
 
-  const [worlds, categories, products, allSizes, finishes] = await Promise.all([
+  const [worlds, categories, products, allSizes, finishes, store, waItems] = await Promise.all([
     api.catalog.getWorlds(),
     api.catalog.getCategories(),
     api.products.getAll({ world }),
     api.catalog.getAllSizes(),
     api.catalog.getFinishes(),
+    api.store.get(),
+    api.catalog.getWhatsappItems({ world }),
   ]);
 
   const w = worlds.find((x) => x.id === world)!;
@@ -48,6 +52,9 @@ export default async function WorldPage({ params }: { params: Promise<{ world: s
       </div>
 
       <div className="mx-auto max-w-[1240px] px-7 max-[640px]:px-[18px] section" style={{ paddingTop: 28 }}>
+        <div style={{ marginBottom: 14 }}>
+          <IndiaCta />
+        </div>
         <ShopCatalog
           products={products}
           world={world}
@@ -78,6 +85,12 @@ export default async function WorldPage({ params }: { params: Promise<{ world: s
                 </Link>
               ))}
             </div>
+          </div>
+        )}
+
+        {waItems.length > 0 && (
+          <div style={{ marginTop: 40 }}>
+            <WhatsappItemsGrid items={waItems} store={store} world={world} />
           </div>
         )}
       </div>

@@ -1,20 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import type { Store } from "@/lib/api";
+import type { Store, World } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
 import { Logo } from "@/components/layout/header";
+import { cn } from "@/lib/utils";
 
 interface DrawerProps {
   open: boolean;
   onClose: () => void;
   store: Store;
+  worlds: World[];
 }
 
 const navLinkClass = "rounded py-[11px] px-3 font-medium cursor-pointer hover:bg-paper-2";
+const accentBg: Record<World["accent"], string> = { clay: "bg-clay", rose: "bg-rose", spice: "bg-spice" };
 
-export function Drawer({ open, onClose, store }: DrawerProps) {
+export function Drawer({ open, onClose, store, worlds }: DrawerProps) {
   if (!open) return null;
+
+  const sortedWorlds = [...worlds].sort((a, b) => a.order - b.order);
 
   return (
     <>
@@ -30,14 +35,12 @@ export function Drawer({ open, onClose, store }: DrawerProps) {
           </button>
         </div>
 
-        <Link href="/religioso" className="flex items-center gap-2 text-[15px] font-bold" onClick={onClose}>
-          <span className="inline-block h-2 w-2 rounded-full bg-clay"></span>
-          Religioso
-        </Link>
-        <Link href="/holistico" className="flex items-center gap-2 text-[15px] font-bold" onClick={onClose}>
-          <span className="inline-block h-2 w-2 rounded-full bg-rose"></span>
-          Regalería Holística
-        </Link>
+        {sortedWorlds.map((w) => (
+          <Link key={w.id} href={`/${w.id}`} className="flex items-center gap-2 text-[15px] font-bold" onClick={onClose}>
+            <span className={cn("inline-block h-2 w-2 rounded-full", accentBg[w.accent])}></span>
+            {w.name}
+          </Link>
+        ))}
 
         <hr className="my-[14px] h-px border-0 bg-line" />
         <Link href="/kits" className={navLinkClass} onClick={onClose}>

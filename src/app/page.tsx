@@ -1,6 +1,7 @@
 import { FeaturedRow } from "@/components/features/home/featured-row";
 import { FlashCarousel } from "@/components/features/home/flash-carousel";
 import { FlashTeaser } from "@/components/features/home/flash-teaser";
+import { IndiaTeaser } from "@/components/features/home/india-teaser";
 import { KitsTeaser } from "@/components/features/home/kits-teaser";
 import { SplitEntry } from "@/components/features/home/split-entry";
 import { Strip } from "@/components/features/home/strip";
@@ -26,6 +27,7 @@ export default async function HomePage() {
   return (
     <main id="main">
       <SplitEntry worlds={worlds} categories={categories} store={store} />
+      <IndiaTeaser />
       <Strip />
       {liveFlash.length > 0 && <FlashCarousel deals={liveFlash} />}
       <FeaturedRow
@@ -51,7 +53,7 @@ export default async function HomePage() {
       {soonestFlash && <FlashTeaser deal={soonestFlash} />}
       <KitsTeaser kits={kits} />
       <hr className="h-px border-0 bg-line" />
-      <WaTeaser categories={categories} />
+      <WaTeaser worlds={worlds} categories={categories} />
     </main>
   );
 }
