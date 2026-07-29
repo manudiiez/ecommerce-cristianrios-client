@@ -19,7 +19,7 @@ const STEPS: { ic: IconName; t: string; d: string }[] = [
   {
     ic: "chat",
     t: "Te contactamos",
-    d: "Nos comunicamos por WhatsApp o email para confirmar stock y el precio final (mayorista si aplica).",
+    d: "Nos comunicamos por WhatsApp o email para confirmar stock y el precio final.",
   },
   { ic: "truck", t: "Pago y envío", d: "Coordinamos la forma de pago y el envío a tu zona o el retiro. ¡Listo!" },
 ];

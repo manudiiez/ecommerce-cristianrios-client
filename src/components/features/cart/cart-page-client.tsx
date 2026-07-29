@@ -161,8 +161,7 @@ export function CartPageClient({ store }: { store: Store }) {
 
           <div className="my-4 flex gap-2.5 rounded bg-paper-2 py-3.5 px-4 text-[13px] text-ink-soft">
             <Ico.shield style={{ fontSize: 16, flexShrink: 0, marginTop: 1 }} /> No se paga en la web. Registrás
-            el pedido y el equipo de Hanna te contacta para confirmar stock, precio final (mayorista si aplica)
-            y forma de pago.
+            el pedido y el equipo de Hanna te contacta para confirmar stock, precio final y forma de pago.
           </div>
 
           <div className={fieldClass}>

@@ -286,14 +286,6 @@ export function ProductDetailView({
             </div>
             <div className="flex items-start gap-3 text-sm">
               <span className="w-5 shrink-0 text-ink-soft">
-                <Ico.box />
-              </span>
-              <div>
-                <b>Precio mayorista y minorista.</b> <span className="text-ink-soft">Por cantidad mejoramos el precio — consultanos.</span>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 text-sm">
-              <span className="w-5 shrink-0 text-ink-soft">
                 <Ico.brush />
               </span>
               <div>

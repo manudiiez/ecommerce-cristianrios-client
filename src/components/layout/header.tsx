@@ -91,7 +91,7 @@ export function Header({ onMenu, store, worlds }: { onMenu: () => void; store: S
               <Ico.truck style={{ fontSize: 15 }} /> Envíos a todo el país
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
-              <Ico.box style={{ fontSize: 15 }} /> Precios mayoristas y minoristas
+              <Ico.box style={{ fontSize: 15 }} /> Todas las figuras se venden pintadas a mano o sin pintar
             </span>
           </div>
         </div>
