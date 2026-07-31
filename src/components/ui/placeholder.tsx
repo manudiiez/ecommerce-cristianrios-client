@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import type { CSSProperties } from "react";
 import type { Media } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
@@ -96,6 +99,8 @@ export function Placeholder({
   const classes = ["ph", className, active ? "active" : undefined].filter(Boolean).join(" ");
   const src = mediaUrl(media, variant) ?? fallbackImage(world, kind, id);
   const alt = media?.alt || label;
+  const [loadedSrcs, setLoadedSrcs] = useState<Set<string>>(() => new Set());
+  const isLoading = !loadedSrcs.has(src);
   return (
     <div
       className={classes}
@@ -109,8 +114,14 @@ export function Placeholder({
         fill
         sizes={sizes}
         className="absolute inset-0 h-full w-full object-cover opacity-[0.88]"
+        onLoad={() => setLoadedSrcs((prev) => (prev.has(src) ? prev : new Set(prev).add(src)))}
       />
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.04)_0%,rgba(0,0,0,.3)_100%)]" />
+      {isLoading && (
+        <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center bg-black/40">
+          <span className="h-6 w-6 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+        </div>
+      )}
       {tag && (
         <div className="absolute top-3 left-3 z-[2] rounded-full bg-surface px-[9px] py-[5px] text-[10px] font-bold tracking-[0.1em] text-ink uppercase shadow-[var(--shadow-brand)]">
           {tag}

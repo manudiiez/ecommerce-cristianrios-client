@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import type { Media } from "@/lib/api";
@@ -20,6 +20,10 @@ const navBtnClass =
 export function Lightbox({ images, index, onIndexChange, onClose }: LightboxProps) {
   const count = images.length;
   const media = images[index];
+  const src = mediaUrl(media, "original") ?? "";
+
+  const [loadedSrcs, setLoadedSrcs] = useState<Set<string>>(() => new Set());
+  const isLoading = !!src && !loadedSrcs.has(src);
 
   const goPrev = useCallback(() => onIndexChange((index - 1 + count) % count), [index, count, onIndexChange]);
   const goNext = useCallback(() => onIndexChange((index + 1) % count), [index, count, onIndexChange]);
@@ -78,7 +82,19 @@ export function Lightbox({ images, index, onIndexChange, onClose }: LightboxProp
         className="relative h-full max-h-[86vh] w-full max-w-[900px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <Image src={mediaUrl(media, "original") ?? ""} alt={media.alt ?? ""} fill sizes="90vw" className="object-contain" />
+        <Image
+          src={src}
+          alt={media.alt ?? ""}
+          fill
+          sizes="90vw"
+          className="object-contain"
+          onLoad={() => setLoadedSrcs((prev) => (prev.has(src) ? prev : new Set(prev).add(src)))}
+        />
+        {isLoading && (
+          <div className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center bg-black/40">
+            <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+          </div>
+        )}
       </div>
       {count > 1 && (
         <div className="absolute bottom-5 left-1/2 -translate-x-1/2 text-[13px] text-white/70">
