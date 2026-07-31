@@ -45,8 +45,8 @@ export default async function IndiaPage() {
           <div>
             <b>¿Por qué se pide por WhatsApp?</b>
             <p className="text-ink-soft" style={{ margin: "4px 0 0", fontSize: 13.5 }}>
-              Son productos importados que llegan en tandas chicas y van rotando. Para mostrarte solo lo que hay con
-              stock real, el catálogo completo te lo pasamos al día por chat.
+              Tenemos muchísimos productos importados —de Sagrada Madre, Iluminarte, piezas propias de India y
+              más— y no entran todos en la web. Te pasamos el catálogo completo actualizado por chat.
             </p>
           </div>
         </div>
@@ -77,10 +77,19 @@ export default async function IndiaPage() {
         <div className="sec-head" style={{ marginTop: 10 }}>
           <div>
             <span className="kicker">Una probadita</span>
-            <h2 style={{ fontSize: 30 }}>Algo de lo que suele llegar</h2>
+            <h2 style={{ fontSize: 30 }}>Una muestra chica — el catálogo completo tiene mucho más</h2>
           </div>
         </div>
         <WhatsappItemsGrid items={items} store={store} world="india" />
+
+        <div style={{ marginTop: 34, marginBottom: 10, textAlign: "center" }}>
+          <p className="text-ink-soft" style={{ margin: "0 0 14px", fontSize: 14 }}>
+            ¿No viste lo que buscabas? Esto es solo una muestra chica de todo lo que tenemos.
+          </p>
+          <LinkButton variant="wa" size="lg" href={waLink(store.whatsapp, consulta)} target="_blank" rel="noreferrer">
+            <Ico.wa style={{ fontSize: 20 }} /> Pedí el catálogo completo por WhatsApp
+          </LinkButton>
+        </div>
       </div>
     </main>
   );

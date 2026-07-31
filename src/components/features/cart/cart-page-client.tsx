@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Order, OrderCanal, OrderForm, OrderTipo, Store } from "@/lib/api";
+import type { Order, OrderCanal, OrderEnvio, OrderForm, OrderTipo, Store } from "@/lib/api";
 import { Crumb } from "@/components/features/catalog/crumb";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Ico } from "@/components/ui/icon";
@@ -30,9 +30,35 @@ const TIPO_OPTIONS: { value: OrderTipo; label: string }[] = [
   { value: "revendedor", label: "Revendedor" },
   { value: "mayorista", label: "Mayorista" },
 ];
+const PROVINCIA_OPTIONS: { value: string; label: string }[] = [
+  { value: "buenos-aires", label: "Buenos Aires" },
+  { value: "caba", label: "Ciudad Autónoma de Buenos Aires" },
+  { value: "catamarca", label: "Catamarca" },
+  { value: "chaco", label: "Chaco" },
+  { value: "chubut", label: "Chubut" },
+  { value: "cordoba", label: "Córdoba" },
+  { value: "corrientes", label: "Corrientes" },
+  { value: "entre-rios", label: "Entre Ríos" },
+  { value: "formosa", label: "Formosa" },
+  { value: "jujuy", label: "Jujuy" },
+  { value: "la-pampa", label: "La Pampa" },
+  { value: "la-rioja", label: "La Rioja" },
+  { value: "mendoza", label: "Mendoza" },
+  { value: "misiones", label: "Misiones" },
+  { value: "neuquen", label: "Neuquén" },
+  { value: "rio-negro", label: "Río Negro" },
+  { value: "salta", label: "Salta" },
+  { value: "san-juan", label: "San Juan" },
+  { value: "san-luis", label: "San Luis" },
+  { value: "santa-cruz", label: "Santa Cruz" },
+  { value: "santa-fe", label: "Santa Fe" },
+  { value: "santiago-del-estero", label: "Santiago del Estero" },
+  { value: "tierra-del-fuego", label: "Tierra del Fuego, Antártida e Islas del Atlántico Sur" },
+  { value: "tucuman", label: "Tucumán" },
+];
 
 function readSavedForm(): OrderForm {
-  const defaults: OrderForm = { canal: "cualquiera", tipo: "publico" };
+  const defaults: OrderForm = { canal: "cualquiera", tipo: "publico", envio: { pais: "argentina" } };
   try {
     return { ...defaults, ...JSON.parse(localStorage.getItem(FORM_KEY) || "{}") };
   } catch {
@@ -56,6 +82,14 @@ export function CartPageClient({ store }: { store: Store }) {
   const set = (k: keyof OrderForm, v: string) => {
     setForm((prev) => {
       const next = { ...prev, [k]: v };
+      localStorage.setItem(FORM_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const setEnvio = (k: keyof OrderEnvio, v: string) => {
+    setForm((prev) => {
+      const next = { ...prev, envio: { ...prev.envio, pais: prev.envio?.pais || "argentina", [k]: v } };
       localStorage.setItem(FORM_KEY, JSON.stringify(next));
       return next;
     });
@@ -95,7 +129,11 @@ export function CartPageClient({ store }: { store: Store }) {
   const valid =
     (form.nombre || "").trim().length > 1 &&
     (form.tel || "").trim().length > 4 &&
-    (form.email || "").trim().length > 4;
+    (form.email || "").trim().length > 4 &&
+    (form.envio?.provincia || "").trim().length > 0 &&
+    (form.envio?.departamento || "").trim().length > 1 &&
+    (form.envio?.direccion || "").trim().length > 1 &&
+    (form.envio?.codigoPostal || "").trim().length > 0;
 
   const submitOrder = async () => {
     setSubmitting(true);
@@ -228,6 +266,64 @@ export function CartPageClient({ store }: { store: Store }) {
             </div>
           </div>
           <div className={fieldClass}>
+            <label className={fieldLabelClass}>Dirección de envío · Argentina</label>
+          </div>
+          <div className={fieldClass}>
+            <label className={fieldLabelClass}>Provincia *</label>
+            <select
+              className={fieldInputClass}
+              value={form.envio?.provincia || ""}
+              onChange={(e) => setEnvio("provincia", e.target.value)}
+            >
+              <option value="" disabled>
+                Elegí tu provincia
+              </option>
+              {PROVINCIA_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className={fieldClass}>
+            <label className={fieldLabelClass}>Departamento / Localidad *</label>
+            <input
+              className={fieldInputClass}
+              value={form.envio?.departamento || ""}
+              onChange={(e) => setEnvio("departamento", e.target.value)}
+              placeholder="Ej: La Matanza"
+            />
+          </div>
+          <div className={fieldClass}>
+            <label className={fieldLabelClass}>Dirección *</label>
+            <input
+              className={fieldInputClass}
+              value={form.envio?.direccion || ""}
+              onChange={(e) => setEnvio("direccion", e.target.value)}
+              placeholder="Número de la casa y nombre de la calle"
+            />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div className={fieldClass}>
+              <label className={fieldLabelClass}>Piso/depto/barrio (opcional)</label>
+              <input
+                className={fieldInputClass}
+                value={form.envio?.direccionExtra || ""}
+                onChange={(e) => setEnvio("direccionExtra", e.target.value)}
+                placeholder="Piso 2, depto B"
+              />
+            </div>
+            <div className={fieldClass}>
+              <label className={fieldLabelClass}>Código postal *</label>
+              <input
+                className={fieldInputClass}
+                value={form.envio?.codigoPostal || ""}
+                onChange={(e) => setEnvio("codigoPostal", e.target.value)}
+                placeholder="1754"
+              />
+            </div>
+          </div>
+          <div className={fieldClass}>
             <label className={fieldLabelClass}>Notas (opcional)</label>
             <textarea
               className={fieldInputClass}
@@ -256,7 +352,7 @@ export function CartPageClient({ store }: { store: Store }) {
             <p className="text-ink-soft" style={{ fontSize: 12, textAlign: "center", marginTop: 10 }}>
               {valid
                 ? "El equipo de Hanna recibe tu pedido y te contacta para coordinar."
-                : "Completá tu nombre, WhatsApp y email para confirmar."}
+                : "Completá tus datos y la dirección de envío para confirmar."}
             </p>
           )}
         </aside>

@@ -172,6 +172,15 @@ export interface PriceQuote {
 export type OrderCanal = "whatsapp" | "email" | "cualquiera";
 export type OrderTipo = "publico" | "revendedor" | "mayorista";
 
+export interface OrderEnvio {
+  pais?: string;
+  provincia?: string;
+  departamento?: string;
+  direccion?: string;
+  direccionExtra?: string;
+  codigoPostal?: string;
+}
+
 /** nombre, tel y email son requeridos por el backend (se validan en el form antes de enviar). */
 export interface OrderForm {
   nombre?: string;
@@ -180,6 +189,7 @@ export interface OrderForm {
   canal?: OrderCanal;
   tipo?: OrderTipo;
   notas?: string;
+  envio?: OrderEnvio;
 }
 
 export interface CartLine {

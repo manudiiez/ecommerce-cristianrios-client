@@ -24,7 +24,7 @@ export const worldsData: World[] = [
     name: "Mundo India",
     kicker: "Traído de la India",
     blurb:
-      "Una selección chica de productos importados de la India, que rotamos por temporada. El catálogo completo lo pasamos al día por WhatsApp.",
+      "Traemos piezas importadas de la India: aromáticos de Sagrada Madre e Iluminarte, textiles, bijou y objetos propios de allá. Hay muchísimos productos —más de los que podemos mostrar acá— así que el catálogo completo te lo pasamos al día por WhatsApp.",
     accent: "spice",
     order: 3,
   },
