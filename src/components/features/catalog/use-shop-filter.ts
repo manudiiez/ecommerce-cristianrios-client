@@ -1,21 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import type { Category, Product, Size, WorldId } from "@/lib/api";
+import type { Product, Size, WorldId } from "@/lib/api";
 
 const PAGE_SIZE = 24;
 
-function catHasDiscount(product: Product, categories: Category[]) {
-  if (product.discount) return true;
-  const c = categories.find((x) => x.id === product.cat);
-  return !!(c && c.discount);
+function catHasDiscount(product: Product) {
+  return !!product.discount;
 }
 
 function toggle<T>(arr: T[], v: T): T[] {
   return arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
 }
 
-export function useShopFilter(baseProducts: Product[], world: WorldId, worldSizes: Size[], categories: Category[]) {
+export function useShopFilter(baseProducts: Product[], world: WorldId, worldSizes: Size[]) {
   const [activeSizeId, setActiveSizeId] = useState<string>(worldSizes[0]?.id ?? "");
   const [cats, setCats] = useState<string[]>([]);
   const [onlyOffers, setOnlyOffers] = useState(false);
@@ -53,8 +51,8 @@ export function useShopFilter(baseProducts: Product[], world: WorldId, worldSize
 
   const filteredProducts = baseProducts.filter((p) => {
     if (!activeSize || !p.availableSizes.includes(activeSize.id)) return false;
-    if (cats.length && !cats.includes(p.cat)) return false;
-    if (onlyOffers && !catHasDiscount(p, categories)) return false;
+    if (cats.length && (!p.cat || !cats.includes(p.cat))) return false;
+    if (onlyOffers && !catHasDiscount(p)) return false;
     return true;
   });
 

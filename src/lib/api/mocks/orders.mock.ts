@@ -20,7 +20,6 @@ export const ordersMock: OrdersService = {
       count,
       lines: input.items.length,
       total,
-      canal: input.form.canal || "cualquiera",
     };
     // En producción: POST a la API → entra al CRM del dueño.
     if (typeof window !== "undefined") {

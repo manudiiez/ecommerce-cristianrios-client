@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 import { Crumb } from "@/components/features/catalog/crumb";
 import { IndiaCta } from "@/components/features/catalog/india-cta";
 import { ShopCatalog } from "@/components/features/catalog/shop-catalog";
-import { WhatsappCategory } from "@/components/features/catalog/whatsapp-category";
-import { Pill } from "@/components/ui/pill";
 import { Ico } from "@/components/ui/icon";
 import { api } from "@/lib/api";
 import type { WorldId } from "@/lib/api";
@@ -21,14 +19,6 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
 
   const worlds = await api.catalog.getWorlds();
   const w = worlds.find((x) => x.id === category.world)!;
-
-  if (category.mode === "whatsapp") {
-    const [items, store] = await Promise.all([api.catalog.getWhatsappItems({ cat: catId }), api.store.get()]);
-    return <WhatsappCategory category={category} world={w} items={items} store={store} />;
-  }
-
-  // Seguro: solo llegamos acá si category.mode === "catalog", y India nunca tiene
-  // categorías de catálogo, así que category.world es religioso|holistico.
   const catalogWorld = category.world as WorldId;
 
   const [categories, products, allSizes, finishes, worldSizes] = await Promise.all([
@@ -38,7 +28,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
     api.catalog.getFinishes(),
     api.catalog.getSizesForWorld(catalogWorld),
   ]);
-  const siblings = categories.filter((x) => x.world === category.world && x.mode === "catalog");
+  const siblings = categories.filter((x) => x.world === category.world);
   const accent = worldAccent(catalogWorld);
 
   return (
@@ -57,14 +47,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
             {w.name}
           </span>
           <h1 className="display">{category.name}</h1>
-          {category.discount ? (
-            <p>
-              <Pill kind="sale">{category.discount.label}</Pill>
-              <span style={{ marginLeft: 8 }}>Descuento en toda la categoría.</span>
-            </p>
-          ) : (
-            <p>Disponible en varios tamaños. Precio igual para todas las figuras del mismo tamaño.</p>
-          )}
+          <p>Disponible en varios tamaños. Precio igual para todas las figuras del mismo tamaño.</p>
         </div>
       </div>
 

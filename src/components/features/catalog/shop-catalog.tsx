@@ -27,7 +27,7 @@ export function ShopCatalog({
   categories,
   worldCats,
 }: ShopCatalogProps) {
-  const f = useShopFilter(products, world, worldSizes, categories);
+  const f = useShopFilter(products, world, worldSizes);
   const [showFilters, setShowFilters] = useState(false);
 
   return (

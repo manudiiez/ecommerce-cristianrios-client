@@ -60,7 +60,6 @@ export function FeaturedRow({
                   key={p.id}
                   product={p}
                   categoryName={cat?.name ?? ""}
-                  categoryHasDiscount={!!cat?.discount}
                   allSizes={allSizes}
                   finishes={finishes}
                 />

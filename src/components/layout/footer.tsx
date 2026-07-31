@@ -69,7 +69,6 @@ export function Footer({ categories, store, worlds }: FooterProps) {
               <li key={c.id}>
                 <Link href={`/categoria/${c.id}`} className={linkClass}>
                   {c.name}
-                  {c.mode === "whatsapp" ? " ·wsp" : ""}
                 </Link>
               </li>
             ))}

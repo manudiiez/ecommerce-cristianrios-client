@@ -7,4 +7,5 @@ export const storeData: Store = {
   whatsappDisplay: "+54 9 261 000-0000",
   email: "hola@hannayesos.com.ar",
   instagram: "@hanna.yesosyaromas",
+  minOrderTotal: 30000,
 };

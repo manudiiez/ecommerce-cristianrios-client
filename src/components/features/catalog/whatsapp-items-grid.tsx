@@ -22,7 +22,7 @@ export function WhatsappItemsGrid({
           target="_blank"
           rel="noreferrer"
         >
-          <Placeholder world={world} cat={item.cat} label={item.name} offset={i} media={item.image} />
+          <Placeholder world={world} label={item.name} offset={i} media={item.image} />
           <span className="nm">{item.name}</span>
           <span className="text-ink-soft" style={{ fontSize: 12.5, lineHeight: 1.45, display: "block" }}>
             {item.blurb}

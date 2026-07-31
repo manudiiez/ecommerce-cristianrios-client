@@ -22,7 +22,7 @@ const optActiveClass = "border-ink bg-paper-2";
 
 interface ProductDetailViewProps {
   product: Product;
-  category: Category;
+  category: Category | null;
   productSizes: Size[];
   allSizes: Record<string, Size>;
   finishes: Record<FinishId, Finish>;
@@ -163,9 +163,11 @@ export function ProductDetailView({
 
         {/* Info */}
         <div>
-          <span className="kicker" style={{ color: product.world === "religioso" ? "var(--color-clay-deep)" : "var(--color-rose-deep)" }}>
-            {category.name}
-          </span>
+          {category && (
+            <span className="kicker" style={{ color: product.world === "religioso" ? "var(--color-clay-deep)" : "var(--color-rose-deep)" }}>
+              {category.name}
+            </span>
+          )}
           <h1 className="display">{product.name}</h1>
           <div style={{ display: "flex", gap: 8, margin: "4px 0 0", flexWrap: "wrap" }}>
             {product.internalCode && <Pill kind="outline">{product.internalCode}</Pill>}
@@ -311,7 +313,6 @@ export function ProductDetailView({
                 key={rp.id}
                 product={rp}
                 categoryName={cat?.name ?? ""}
-                categoryHasDiscount={!!cat?.discount}
                 allSizes={allSizes}
                 finishes={finishes}
               />

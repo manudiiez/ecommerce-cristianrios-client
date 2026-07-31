@@ -82,7 +82,6 @@ export function SizeCatalog({
                 product={p}
                 sizeId={activeSize.id}
                 categoryName={cat?.name ?? ""}
-                categoryHasDiscount={!!cat?.discount}
                 allSizes={allSizes}
                 finishes={finishes}
               />

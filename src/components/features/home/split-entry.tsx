@@ -18,7 +18,7 @@ export function SplitEntry({ worlds, categories, store }: SplitEntryProps) {
   const [hover, setHover] = useState<string | null>(null);
 
   const half = (world: World) => {
-    const cats = categories.filter((c) => c.world === world.id && c.mode === "catalog").slice(0, 4);
+    const cats = categories.filter((c) => c.world === world.id).slice(0, 4);
     const dim = hover && hover !== world.id;
     const grow = hover === world.id;
     return (

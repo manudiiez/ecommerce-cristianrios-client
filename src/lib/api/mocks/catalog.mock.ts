@@ -11,7 +11,7 @@ const delay = (ms = 150) => new Promise((r) => setTimeout(r, ms));
 
 const allWhatsappItems: WhatsAppItem[] = whatsappItemsData.map((item, i) => ({
   ...item,
-  image: i % 7 === 6 ? null : mockMedia(`wa-${item.cat}-${item.id}`, item.name),
+  image: i % 7 === 6 ? null : mockMedia(`wa-${item.id}`, item.name),
 }));
 
 export const catalogMock: CatalogService = {
@@ -39,10 +39,8 @@ export const catalogMock: CatalogService = {
     await delay();
     return finishesData;
   },
-  async getWhatsappItems(filters) {
+  async getWhatsappItems() {
     await delay();
-    return allWhatsappItems.filter(
-      (i) => (!filters?.cat || i.cat === filters.cat) && (!filters?.world || i.world === filters.world),
-    );
+    return allWhatsappItems;
   },
 };

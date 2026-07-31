@@ -10,7 +10,6 @@ interface ProductCardProps {
   product: Product;
   sizeId?: string;
   categoryName: string;
-  categoryHasDiscount: boolean;
   allSizes: Record<string, Size>;
   finishes: Record<FinishId, Finish>;
 }
@@ -19,7 +18,6 @@ export function ProductCard({
   product,
   sizeId,
   categoryName,
-  categoryHasDiscount,
   allSizes,
   finishes,
 }: ProductCardProps) {
@@ -51,7 +49,6 @@ export function ProductCard({
         <div className="absolute top-3 right-3 z-[2] flex flex-col items-end gap-1.5">
           {product.tag && <Pill kind={worldAccent(product.world)}>{product.tag}</Pill>}
           {fp.hasDiscount && product.discount && <Pill kind="sale">{product.discount.label}</Pill>}
-          {!fp.hasDiscount && categoryHasDiscount && <Pill kind="sale">Oferta</Pill>}
         </div>
         {sizeLabel && (
           <div

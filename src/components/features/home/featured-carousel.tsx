@@ -72,7 +72,6 @@ export function FeaturedCarousel({ world, products, categories, allSizes, finish
               key={p.id}
               product={p}
               categoryName={cat?.name ?? ""}
-              categoryHasDiscount={!!cat?.discount}
               allSizes={allSizes}
               finishes={finishes}
             />

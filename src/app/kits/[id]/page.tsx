@@ -23,8 +23,9 @@ export default async function KitDetailPage({ params }: { params: Promise<{ id: 
     api.store.get(),
   ]);
   const w = worlds.find((x) => x.id === kit.world)!;
-  const save = kit.regular - kit.price;
-  const pct = Math.round((save / kit.regular) * 100);
+  const hasRegular = kit.regular != null;
+  const save = hasRegular ? kit.regular! - kit.price : 0;
+  const pct = hasRegular ? Math.round((save / kit.regular!) * 100) : 0;
   const totalPieces = kit.items.reduce((s, i) => s + i.qty, 0);
   const collageCats = kit.world === "religioso" ? ["jesus", "virgen", "santos"] : ["budas", "elefantes", "hornillos"];
 
@@ -102,16 +103,20 @@ export default async function KitDetailPage({ params }: { params: Promise<{ id: 
           </div>
 
           <div className="rounded-lg border border-line bg-surface p-[26px] shadow-[var(--shadow-brand)]">
-            <div className="flex justify-between py-1.5 text-sm text-ink-soft">
-              <span>Comprado por separado (aprox.)</span>
-              <span style={{ textDecoration: "line-through" }}>{ars(kit.regular)}</span>
-            </div>
-            <div className="flex justify-between py-1.5 text-sm text-ink-soft" style={{ color: "var(--color-flash)", fontWeight: 700 }}>
-              <span>Ahorro del combo</span>
-              <span>
-                − {ars(save)} ({pct}%)
-              </span>
-            </div>
+            {hasRegular && (
+              <>
+                <div className="flex justify-between py-1.5 text-sm text-ink-soft">
+                  <span>Comprado por separado (aprox.)</span>
+                  <span style={{ textDecoration: "line-through" }}>{ars(kit.regular!)}</span>
+                </div>
+                <div className="flex justify-between py-1.5 text-sm text-ink-soft" style={{ color: "var(--color-flash)", fontWeight: 700 }}>
+                  <span>Ahorro del combo</span>
+                  <span>
+                    − {ars(save)} ({pct}%)
+                  </span>
+                </div>
+              </>
+            )}
             <div className="mt-2 flex items-baseline justify-between border-t border-line pt-3.5 text-[17px] text-ink">
               <span>Precio del kit</span>
               <b className="font-display text-[34px] font-semibold">{ars(kit.price)}</b>

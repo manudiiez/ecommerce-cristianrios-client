@@ -17,7 +17,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   if (!product) notFound();
 
   const [category, worlds, categories, allSizes, finishes, worldSizes, related, store] = await Promise.all([
-    api.catalog.getCategoryById(product.cat),
+    product.cat ? api.catalog.getCategoryById(product.cat) : Promise.resolve(null),
     api.catalog.getWorlds(),
     api.catalog.getCategories(),
     api.catalog.getAllSizes(),
@@ -46,13 +46,13 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
         trail={[
           { label: "Inicio", href: "/" },
           { label: w.name, href: `/${product.world}` },
-          { label: category!.name, href: `/categoria/${category!.id}` },
+          ...(category ? [{ label: category.name, href: `/categoria/${category.id}` }] : []),
           { label: product.name },
         ]}
       />
       <ProductDetailView
         product={product}
-        category={category!}
+        category={category}
         productSizes={productSizes}
         allSizes={allSizes}
         finishes={finishes}
