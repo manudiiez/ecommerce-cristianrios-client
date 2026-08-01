@@ -8,10 +8,6 @@ import { worldAccent } from "@/lib/pricing";
 
 const WORLD_IDS: WorldId[] = ["religioso", "holistico"];
 
-export function generateStaticParams() {
-  return WORLD_IDS.map((world) => ({ world }));
-}
-
 export default async function WorldPage({ params }: { params: Promise<{ world: string }> }) {
   const { world: worldParam } = await params;
   if (!WORLD_IDS.includes(worldParam as WorldId)) notFound();

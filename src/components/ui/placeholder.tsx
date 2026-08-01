@@ -5,12 +5,10 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import type { Media } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
-import { USE_DEV_SAMPLE_IMAGES } from "@/lib/api/config";
 import { mediaUrl } from "@/lib/images";
 
 type Cat = string | undefined;
 type World = "religioso" | "holistico" | "india" | "flash" | undefined;
-type Kind = "product" | "kit";
 
 const WORLD_TINT: Record<string, Record<string, string>> = {
   religioso: { jesus: "#e7dcc8", virgen: "#e3dbc9", santos: "#ecdfca", angeles: "#eae0cd", pesebres: "#e6dac3", _: "#e7dcc7" },
@@ -26,30 +24,7 @@ const FALLBACK_IMAGE: Record<"religioso" | "holistico" | "india" | "flash", stri
   flash: "/products/oferta-flash.jpg",
 };
 
-const DEV_SAMPLE_IMAGES = {
-  religioso: ["/products/religioso-1.png", "/products/religioso-2.png", "/products/religioso-3.png", "/products/religioso-4.png", "/products/religioso-5.png"],
-  holistico: ["/products/holistico-1.png", "/products/holistico-2.png", "/products/holistico-3.png", "/products/holistico-4.png", "/products/holistico-5.png"],
-  flash: ["/products/oferta-1.jpeg", "/products/oferta-2.jpeg"],
-  kit: ["/products/kit-1.jpeg", "/products/kit-2.jpeg", "/products/kit-3.jpeg"],
-} as const;
-
-function hashIndex(id: string, length: number) {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
-  return hash % length;
-}
-
-function devSampleImage(pool: readonly string[], id?: string) {
-  return pool[id ? hashIndex(id, pool.length) : 0];
-}
-
-function fallbackImage(world: World, kind: Kind, id?: string) {
-  if (USE_DEV_SAMPLE_IMAGES) {
-    if (kind === "kit") return devSampleImage(DEV_SAMPLE_IMAGES.kit, id);
-    if (world === "religioso") return devSampleImage(DEV_SAMPLE_IMAGES.religioso, id);
-    if (world === "holistico" || world === "india") return devSampleImage(DEV_SAMPLE_IMAGES.holistico, id);
-    return devSampleImage(DEV_SAMPLE_IMAGES.flash, id);
-  }
+function fallbackImage(world: World) {
   if (world === "religioso" || world === "holistico" || world === "india") return FALLBACK_IMAGE[world];
   return FALLBACK_IMAGE.flash;
 }
@@ -74,8 +49,6 @@ interface PlaceholderProps {
   variant?: "thumbnail" | "large";
   sizes?: string;
   zoomable?: boolean;
-  id?: string;
-  kind?: Kind;
 }
 
 export function Placeholder({
@@ -92,12 +65,10 @@ export function Placeholder({
   variant = "thumbnail",
   sizes = "(max-width: 640px) 50vw, 300px",
   zoomable,
-  id,
-  kind = "product",
 }: PlaceholderProps) {
   const t = tint || tintFor(world, cat);
   const classes = ["ph", className, active ? "active" : undefined].filter(Boolean).join(" ");
-  const src = mediaUrl(media, variant) ?? fallbackImage(world, kind, id);
+  const src = mediaUrl(media, variant) ?? fallbackImage(world);
   const alt = media?.alt || label;
   const [loadedSrcs, setLoadedSrcs] = useState<Set<string>>(() => new Set());
   const isLoading = !loadedSrcs.has(src);

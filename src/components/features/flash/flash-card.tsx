@@ -37,7 +37,7 @@ export function FlashCard({ deal }: { deal: FlashDeal }) {
   return (
     <div className="flash-card flex animate-fade-in flex-col overflow-hidden rounded-lg border border-[rgba(255,255,255,.1)]">
       <Link href={`/ofertas-flash/${deal.id}`} style={{ position: "relative", display: "block" }}>
-        <Placeholder tint="#3a2a22" label={deal.name} id={deal.id} media={media} style={{ aspectRatio: "4/3", borderRadius: 0 }} />
+        <Placeholder tint="#3a2a22" label={deal.name} media={media} style={{ aspectRatio: "4/3", borderRadius: 0 }} />
         <div className="absolute top-3 right-3 z-[2] flex flex-col items-end gap-1.5">
           <span className={cn(pillBase, pillKindClass.flash)}>−{pct}%</span>
         </div>

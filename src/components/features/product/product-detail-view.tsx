@@ -136,7 +136,6 @@ export function ProductDetailView({
                 cat={product.cat}
                 label={product.name}
                 tag={finishId === "pintada" ? "Pintada a mano" : "Yeso natural"}
-                id={product.id}
                 offset={legacyIdx}
                 style={{ aspectRatio: "1", borderRadius: "var(--radius-lg)" }}
               />
@@ -147,7 +146,6 @@ export function ProductDetailView({
                     world={product.world}
                     cat={product.cat}
                     label={product.name}
-                    id={`${product.id}-${i}`}
                     offset={i}
                     active={i === legacyIdx}
                     className={cn(

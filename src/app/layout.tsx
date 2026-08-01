@@ -23,6 +23,10 @@ const pinyon = Pinyon_Script({
   weight: "400",
 });
 
+/** Todo el árbol de rutas se renderiza en runtime — el build no depende de
+ * que Payload esté accesible durante `next build` (ver Dockerfile). */
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const store = await safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (metadata)");
   return {

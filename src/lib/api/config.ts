@@ -1,7 +1,3 @@
-export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS !== "false";
-
-export const USE_DEV_SAMPLE_IMAGES = process.env.NEXT_PUBLIC_USE_DEV_SAMPLE_IMAGES === "true";
-
 export const PAYLOAD_API_URL = process.env.PAYLOAD_API_URL ?? "http://localhost:3000/api";
 
 export const APP_ENV = process.env.APP_ENV ?? process.env.NODE_ENV ?? "development";

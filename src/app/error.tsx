@@ -2,6 +2,9 @@
 
 import { useEffect } from "react";
 import { Button, LinkButton } from "@/components/ui/button";
+import { Ico } from "@/components/ui/icon";
+import { DEFAULT_STORE } from "@/lib/api";
+import { waLink } from "@/lib/utils";
 
 export default function Error({
   error,
@@ -21,13 +24,28 @@ export default function Error({
           !
         </div>
         <h2 className="display" style={{ fontSize: 30, margin: "0 0 8px" }}>
-          Uy, algo salió mal
+          Estamos en mantenimiento
         </h2>
-        <p className="text-ink-soft" style={{ maxWidth: "40ch", margin: "0 auto 22px" }}>
-          No pudimos cargar esta página. Puede ser algo pasajero — probá de nuevo en un momento.
+        <p className="text-ink-soft" style={{ maxWidth: "42ch", margin: "0 auto 6px" }}>
+          Actualmente la página se encuentra en mantenimiento. Mientras tanto, podés solicitar
+          el catálogo por este número.
+        </p>
+        <p style={{ fontWeight: 700, fontSize: 17, margin: "0 0 22px" }}>
+          {DEFAULT_STORE.whatsappDisplay ?? DEFAULT_STORE.whatsapp}
         </p>
         <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-          <Button variant="dark" onClick={() => unstable_retry()}>
+          <LinkButton
+            variant="wa"
+            href={waLink(
+              DEFAULT_STORE.whatsapp,
+              "¡Hola! Vi que la web está en mantenimiento y quería pedir el catálogo. ¿Me ayudan?",
+            )}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Ico.wa style={{ fontSize: 18 }} /> Escribir por WhatsApp
+          </LinkButton>
+          <Button variant="ghost" onClick={() => unstable_retry()}>
             Reintentar
           </Button>
           <LinkButton href="/" variant="ghost">

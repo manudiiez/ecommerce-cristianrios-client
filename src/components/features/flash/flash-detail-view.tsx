@@ -88,14 +88,13 @@ export function FlashDetailView({ deal }: { deal: FlashDeal }) {
           </>
         ) : (
           <>
-            <Placeholder tint="#3a2a22" label={deal.name} id={deal.id} offset={mainIdx} style={{ aspectRatio: "1", borderRadius: "var(--radius-lg)" }} />
+            <Placeholder tint="#3a2a22" label={deal.name} offset={mainIdx} style={{ aspectRatio: "1", borderRadius: "var(--radius-lg)" }} />
             <div className="grid grid-cols-4 gap-3">
               {[0, 1, 2].map((i) => (
                 <Placeholder
                   key={i}
                   tint="#3a2a22"
                   label={deal.name}
-                  id={`${deal.id}-${i}`}
                   offset={i}
                   active={i === mainIdx}
                   className={cn("opacity-70 transition-opacity duration-150 hover:opacity-100", i === mainIdx && "opacity-100")}

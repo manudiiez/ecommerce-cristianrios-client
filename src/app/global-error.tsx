@@ -52,9 +52,12 @@ export default function GlobalError({
             <h1 style={{ fontSize: 28, fontWeight: 600, margin: "0 0 10px" }}>
               Estamos en mantenimiento
             </h1>
-            <p style={{ color: "var(--color-ink-soft)", margin: "0 0 24px" }}>
-              Encontramos un error inesperado. Ya estamos al tanto — probá de nuevo en unos
-              minutos, o escribinos si preferís.
+            <p style={{ color: "var(--color-ink-soft)", margin: "0 0 8px" }}>
+              Actualmente la página se encuentra en mantenimiento. Mientras tanto, podés
+              solicitar el catálogo por este número.
+            </p>
+            <p style={{ fontWeight: 700, fontSize: 17, margin: "0 0 24px" }}>
+              {DEFAULT_STORE.whatsappDisplay ?? DEFAULT_STORE.whatsapp}
             </p>
             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
               <button
@@ -73,7 +76,7 @@ export default function GlobalError({
                 Reintentar
               </button>
               <a
-                href={waLink(DEFAULT_STORE.whatsapp, "¡Hola! Vi que la web está en mantenimiento, ¿me ayudan?")}
+                href={waLink(DEFAULT_STORE.whatsapp, "¡Hola! Vi que la web está en mantenimiento y quería pedir el catálogo. ¿Me ayudan?")}
                 target="_blank"
                 rel="noreferrer"
                 style={{
