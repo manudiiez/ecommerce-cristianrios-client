@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Finish, FinishId, Product, Size } from "@/lib/api";
 import { Pill } from "@/components/ui/pill";
 import { Placeholder } from "@/components/ui/placeholder";
-import { coverImage, productImage } from "@/lib/images";
+import { coverImage } from "@/lib/images";
 import { fromPrice, priceFor, worldAccent } from "@/lib/pricing";
 import { ars } from "@/lib/utils";
 
@@ -26,7 +26,7 @@ export function ProductCard({
     : fromPrice(product, allSizes, finishes);
   const sizeLabel = sizeId ? allSizes[sizeId]?.label : null;
   const href = sizeId ? `/producto/${product.id}?size=${sizeId}` : `/producto/${product.id}`;
-  const media = sizeId ? productImage(product.images, sizeId, "crudo") : coverImage(product.images);
+  const media = coverImage(product.images);
 
   return (
     <Link href={href} className="group flex cursor-pointer flex-col gap-3 animate-fade-in">

@@ -79,7 +79,6 @@ export interface GalleryImage {
 }
 
 export interface ProductImage extends GalleryImage {
-  size?: string;
   finish?: FinishId;
 }
 

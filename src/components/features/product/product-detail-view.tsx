@@ -47,23 +47,25 @@ export function ProductDetailView({
 }: ProductDetailViewProps) {
   const cart = useCart();
   const [sizeId, setSizeId] = useState(initialSizeId);
-  const [finishId, setFinishId] = useState<FinishId>(product.finishes[0]);
+  const [finishId, setFinishId] = useState<FinishId | undefined>(undefined);
   const [qty, setQty] = useState(1);
   const [legacyIdx, setLegacyIdx] = useState(0);
   const [manualSelection, setManualSelection] = useState<{ key: string; idx: number } | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const selectionKey = `${sizeId}|${finishId}`;
+  const selectionKey = finishId ?? "";
 
   const hasImages = product.images.length > 0;
   const mainIdx =
-    manualSelection?.key === selectionKey ? manualSelection.idx : productImageIndex(product.images, sizeId, finishId);
+    manualSelection?.key === selectionKey ? manualSelection.idx : productImageIndex(product.images, finishId);
 
-  const pr = toPriceResult(priceMap[`${sizeId}|${finishId}`], product.discount?.label);
+  const displayFinishId = finishId ?? product.finishes[0];
+  const pr = toPriceResult(priceMap[`${sizeId}|${displayFinishId}`], product.discount?.label);
   const savePct = pr.was ? Math.round((1 - pr.price / pr.was) * 100) : 0;
   const currentSize = allSizes[sizeId];
 
   const addToCart = () => {
-    const media = productImage(product.images, sizeId, finishId);
+    if (!finishId) return;
+    const media = productImage(product.images, finishId);
     cart.add({
       key: `${product.id}|${sizeId}|${finishId}`,
       id: product.id,
@@ -195,7 +197,7 @@ export function ProductDetailView({
                 <Ico.brush style={{ verticalAlign: "-2px", marginRight: 6 }} />
                 Terminación
               </b>
-              <span className="text-[13px] text-ink-soft">{finishes[finishId].label}</span>
+              <span className="text-[13px] text-ink-soft">{finishId ? finishes[finishId].label : "Elegí una opción"}</span>
             </div>
             <div className="flex flex-wrap gap-2.5">
               {product.finishes.map((fid) => {
@@ -237,8 +239,8 @@ export function ProductDetailView({
             </div>
             <div className="flex flex-wrap gap-2.5">
               {productSizes.map((s) => {
-                const pp = toPriceResult(priceMap[`${s.id}|${finishId}`], product.discount?.label);
-                const hasSizeDisc = discountApplies(product.discount, s.id, finishId);
+                const pp = toPriceResult(priceMap[`${s.id}|${displayFinishId}`], product.discount?.label);
+                const hasSizeDisc = discountApplies(product.discount, s.id, displayFinishId);
                 const active = s.id === sizeId;
                 return (
                   <div key={s.id} className={cn(optClass, active && optActiveClass)} onClick={() => setSizeId(s.id)}>
@@ -258,14 +260,14 @@ export function ProductDetailView({
           {/* CANTIDAD + ACCIONES */}
           <div className="my-[26px] mb-5 flex flex-wrap items-center gap-3">
             <QtyStepper value={qty} onChange={setQty} />
-            <Button variant="dark" size="lg" onClick={addToCart}>
+            <Button variant="dark" size="lg" onClick={addToCart} disabled={!finishId}>
               <Ico.cart style={{ fontSize: 18 }} /> Agregar al pedido
             </Button>
             <LinkButton
               variant="wa"
               href={waLink(
                 store.whatsapp,
-                `¡Hola! Me interesa: ${product.name}\nTamaño: ${currentSize ? currentSize.label : sizeId}\nTerminación: ${finishes[finishId].label}\nCantidad: ${qty}\nPrecio ref.: ${ars(pr.price)} c/u`,
+                `¡Hola! Me interesa: ${product.name}\nTamaño: ${currentSize ? currentSize.label : sizeId}\nTerminación: ${finishId ? finishes[finishId].label : "Sin elegir"}\nCantidad: ${qty}\nPrecio ref.: ${ars(pr.price)} c/u`,
               )}
               target="_blank"
               rel="noreferrer"
@@ -273,6 +275,11 @@ export function ProductDetailView({
               <Ico.wa style={{ fontSize: 18 }} /> Consultar
             </LinkButton>
           </div>
+          {!finishId && (
+            <p className="text-ink-soft" style={{ fontSize: 13, marginTop: -14, marginBottom: 6 }}>
+              Elegí una terminación para agregar al pedido.
+            </p>
+          )}
           <p className="text-ink-soft" style={{ fontSize: 13, marginTop: -6 }}>
             No se paga en la web. Sumás al pedido y coordinamos pago y envío por WhatsApp o email.
           </p>

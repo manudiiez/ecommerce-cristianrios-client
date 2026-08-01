@@ -7,7 +7,7 @@ const delay = (ms = 150) => new Promise((r) => setTimeout(r, ms));
 
 const allProducts: Product[] = productsData.map((p, i) => ({
   ...p,
-  images: mockProductImages(`${p.world}-${p.cat}-${p.id}`, p.name, i, p.finishes, p.availableSizes),
+  images: mockProductImages(`${p.world}-${p.cat}-${p.id}`, p.name, i, p.finishes),
 }));
 
 export const productsMock: ProductsService = {

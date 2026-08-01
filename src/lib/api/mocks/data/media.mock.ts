@@ -24,21 +24,11 @@ export function mockGalleryImages(seed: string, alt: string, index: number): Gal
   return [{ image: mockMedia(seed, alt), cover: true }];
 }
 
-export function mockProductImages(
-  seed: string,
-  alt: string,
-  index: number,
-  finishes: FinishId[],
-  availableSizes: string[],
-): ProductImage[] {
+export function mockProductImages(seed: string, alt: string, index: number, finishes: FinishId[]): ProductImage[] {
   if (skipMock(index)) return [];
   const images: ProductImage[] = [{ image: mockMedia(`${seed}-cover`, alt), cover: true }];
   if (finishes.includes("pintada")) {
     images.push({ image: mockMedia(`${seed}-pintada`, `${alt} (pintada)`), cover: false, finish: "pintada" });
-  }
-  if (availableSizes.length > 1) {
-    const lastSize = availableSizes[availableSizes.length - 1];
-    images.push({ image: mockMedia(`${seed}-${lastSize}`, `${alt} (${lastSize})`), cover: false, size: lastSize });
   }
   return images;
 }
