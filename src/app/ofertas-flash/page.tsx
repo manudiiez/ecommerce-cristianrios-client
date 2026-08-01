@@ -2,11 +2,11 @@ import { Countdown } from "@/components/ui/countdown";
 import { Ico } from "@/components/ui/icon";
 import { FlashCard } from "@/components/features/flash/flash-card";
 import { pillBase, pillKindClass } from "@/components/ui/pill";
-import { api } from "@/lib/api";
+import { api, safeCall } from "@/lib/api";
 import { ars, cn } from "@/lib/utils";
 
 export default async function FlashPage() {
-  const deals = await api.flash.getAll();
+  const deals = await safeCall(() => api.flash.getAll(), [], "flash.getAll (ofertas-flash)");
   const feat = deals[0];
 
   return (

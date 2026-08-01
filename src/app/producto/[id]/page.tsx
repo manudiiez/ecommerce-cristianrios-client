@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Crumb } from "@/components/features/catalog/crumb";
 import { ProductDetailView } from "@/components/features/product/product-detail-view";
-import { api } from "@/lib/api";
+import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 import type { PriceQuote } from "@/lib/api";
 
 interface ProductPageProps {
@@ -23,8 +23,8 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
     api.catalog.getAllSizes(),
     api.catalog.getFinishes(),
     api.catalog.getSizesForWorld(product.world),
-    api.products.getRelated(product),
-    api.store.get(),
+    safeCall(() => api.products.getRelated(product), [], "products.getRelated (producto)"),
+    safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (producto)"),
   ]);
   const w = worlds.find((x) => x.id === product.world)!;
   const productSizes = worldSizes.filter((s) => product.availableSizes.includes(s.id));
@@ -33,7 +33,12 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   const priceEntries = await Promise.all(
     productSizes.flatMap((s) =>
       product.finishes.map(async (finishId) => {
-        const quote = await api.pricing.quote({ productSlug: product.id, sizeSlug: s.id, finishSlug: finishId });
+        const fallback: PriceQuote = { price: s.price + (finishId === "pintada" ? s.paintedAdd : 0) };
+        const quote = await safeCall(
+          () => api.pricing.quote({ productSlug: product.id, sizeSlug: s.id, finishSlug: finishId }),
+          fallback,
+          `pricing.quote (${s.id}|${finishId})`,
+        );
         return [`${s.id}|${finishId}`, quote] as const;
       }),
     ),

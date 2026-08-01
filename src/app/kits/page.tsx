@@ -1,9 +1,9 @@
 import { Crumb } from "@/components/features/catalog/crumb";
 import { KitCard } from "@/components/features/catalog/kit-card";
-import { api } from "@/lib/api";
+import { api, safeCall } from "@/lib/api";
 
 export default async function KitsPage() {
-  const kits = await api.kits.getAll();
+  const kits = await safeCall(() => api.kits.getAll(), [], "kits.getAll (kits)");
 
   return (
     <main className="animate-fade-in" id="main">

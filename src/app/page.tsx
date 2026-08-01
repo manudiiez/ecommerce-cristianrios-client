@@ -6,22 +6,22 @@ import { KitsTeaser } from "@/components/features/home/kits-teaser";
 import { SplitEntry } from "@/components/features/home/split-entry";
 import { Strip } from "@/components/features/home/strip";
 import { WaTeaser } from "@/components/features/home/wa-teaser";
-import { api } from "@/lib/api";
+import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 
 export default async function HomePage() {
   const [worlds, categories, featuredReligioso, featuredHolistico, kits, flash, allSizes, finishes, soonestFlash, store, waItems] =
     await Promise.all([
       api.catalog.getWorlds(),
-      api.catalog.getCategories(),
-      api.products.getFeatured("religioso", 8),
-      api.products.getFeatured("holistico", 8),
-      api.kits.getAll(),
-      api.flash.getAll(),
+      safeCall(() => api.catalog.getCategories(), [], "catalog.getCategories (home)"),
+      safeCall(() => api.products.getFeatured("religioso", 8), [], "products.getFeatured religioso (home)"),
+      safeCall(() => api.products.getFeatured("holistico", 8), [], "products.getFeatured holistico (home)"),
+      safeCall(() => api.kits.getAll(), [], "kits.getAll (home)"),
+      safeCall(() => api.flash.getAll(), [], "flash.getAll (home)"),
       api.catalog.getAllSizes(),
       api.catalog.getFinishes(),
-      api.flash.getSoonest(),
-      api.store.get(),
-      api.catalog.getWhatsappItems(),
+      safeCall(() => api.flash.getSoonest(), null, "flash.getSoonest (home)"),
+      safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (home)"),
+      safeCall(() => api.catalog.getWhatsappItems(), [], "catalog.getWhatsappItems (home)"),
     ]);
   const liveFlash = flash.filter((d) => d.endsAt > Date.now());
 

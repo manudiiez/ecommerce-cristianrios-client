@@ -3,7 +3,7 @@ import type { WorldId } from "@/lib/api";
 import { Crumb } from "@/components/features/catalog/crumb";
 import { IndiaCta } from "@/components/features/catalog/india-cta";
 import { ShopCatalog } from "@/components/features/catalog/shop-catalog";
-import { api } from "@/lib/api";
+import { api, safeCall } from "@/lib/api";
 import { worldAccent } from "@/lib/pricing";
 
 const WORLD_IDS: WorldId[] = ["religioso", "holistico"];
@@ -20,7 +20,7 @@ export default async function WorldPage({ params }: { params: Promise<{ world: s
   const [worlds, categories, products, allSizes, finishes] = await Promise.all([
     api.catalog.getWorlds(),
     api.catalog.getCategories(),
-    api.products.getAll({ world }),
+    safeCall(() => api.products.getAll({ world }), [], "products.getAll (world)"),
     api.catalog.getAllSizes(),
     api.catalog.getFinishes(),
   ]);

@@ -26,6 +26,9 @@ export const api = {
 };
 
 export * from "./types";
+export * from "./errors";
+export { safeCall } from "./safe";
+export { DEFAULT_STORE } from "./store-fallback";
 export type { CreateOrderInput } from "./services/orders.service";
 
 export function getHeroWorlds(worlds: World[]): World[] {

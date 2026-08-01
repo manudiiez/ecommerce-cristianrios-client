@@ -130,13 +130,17 @@ export function CartPageClient({ store }: { store: Store }) {
     setSubmitting(true);
     setError("");
     try {
-      const order = await createOrderAction({ items: cart.items, form });
+      const result = await createOrderAction({ items: cart.items, form });
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
       cart.clear();
       localStorage.removeItem(FORM_KEY);
-      setConfirmed(order);
+      setConfirmed(result.order);
       window.scrollTo({ top: 0, behavior: "instant" });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "No pudimos registrar el pedido. Probá de nuevo.");
+    } catch {
+      setError("No pudimos registrar el pedido. Probá de nuevo en unos minutos.");
     } finally {
       setSubmitting(false);
     }

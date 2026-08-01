@@ -6,7 +6,7 @@ import { KitGallery } from "@/components/features/kits/kit-gallery";
 import { Ico } from "@/components/ui/icon";
 import { LinkButton } from "@/components/ui/button";
 import { Placeholder } from "@/components/ui/placeholder";
-import { api } from "@/lib/api";
+import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 import { coverImage } from "@/lib/images";
 import { ars, cn, waLink } from "@/lib/utils";
 
@@ -19,8 +19,14 @@ export default async function KitDetailPage({ params }: { params: Promise<{ id: 
     api.catalog.getWorlds(),
     api.catalog.getAllSizes(),
     api.catalog.getFinishes(),
-    Promise.all(kit.items.map((it) => (it.productId ? api.products.getById(it.productId) : null))),
-    api.store.get(),
+    Promise.all(
+      kit.items.map((it) =>
+        it.productId
+          ? safeCall(() => api.products.getById(it.productId!), null, `products.getById (kit item ${it.productId})`)
+          : null,
+      ),
+    ),
+    safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (kit)"),
   ]);
   const w = worlds.find((x) => x.id === kit.world)!;
   const hasRegular = kit.regular != null;

@@ -4,7 +4,7 @@ import { Crumb } from "@/components/features/catalog/crumb";
 import { IndiaCta } from "@/components/features/catalog/india-cta";
 import { ShopCatalog } from "@/components/features/catalog/shop-catalog";
 import { Ico } from "@/components/ui/icon";
-import { api } from "@/lib/api";
+import { api, safeCall } from "@/lib/api";
 import type { WorldId } from "@/lib/api";
 import { worldAccent } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
@@ -23,7 +23,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
 
   const [categories, products, allSizes, finishes, worldSizes] = await Promise.all([
     api.catalog.getCategories(),
-    api.products.getAll({ cat: catId }),
+    safeCall(() => api.products.getAll({ cat: catId }), [], "products.getAll (categoria)"),
     api.catalog.getAllSizes(),
     api.catalog.getFinishes(),
     api.catalog.getSizesForWorld(catalogWorld),

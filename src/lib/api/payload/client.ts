@@ -1,3 +1,4 @@
+import { ApiError } from "../errors";
 import { PAYLOAD_API_URL } from "../config";
 
 interface PayloadListResponse<T> {
@@ -6,17 +7,21 @@ interface PayloadListResponse<T> {
   nextPage: number | null;
 }
 
-export async function payloadFetch<T>(
-  path: string,
-  params: Record<string, string> = {},
-  options: { revalidate?: number } = {},
-): Promise<T> {
-  const qs = new URLSearchParams(params).toString();
-  const res = await fetch(`${PAYLOAD_API_URL}${path}${qs ? `?${qs}` : ""}`, {
-    next: { revalidate: options.revalidate ?? 60 },
-  });
-  if (!res.ok) throw new Error(`Payload API error ${res.status} on ${path}`);
-  return res.json();
+const FETCH_TIMEOUT_MS = 10_000;
+
+async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new ApiError("La solicitud tardó demasiado. Probá de nuevo.", { cause: err });
+    }
+    throw new ApiError("No pudimos conectar con el servidor. Probá de nuevo en unos minutos.", { cause: err });
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 async function readErrorMessage(res: Response): Promise<string> {
@@ -30,14 +35,27 @@ async function readErrorMessage(res: Response): Promise<string> {
   return `Payload API error ${res.status}`;
 }
 
+export async function payloadFetch<T>(
+  path: string,
+  params: Record<string, string> = {},
+  options: { revalidate?: number } = {},
+): Promise<T> {
+  const qs = new URLSearchParams(params).toString();
+  const res = await fetchWithTimeout(`${PAYLOAD_API_URL}${path}${qs ? `?${qs}` : ""}`, {
+    next: { revalidate: options.revalidate ?? 60 },
+  });
+  if (!res.ok) throw new ApiError(await readErrorMessage(res), { status: res.status });
+  return res.json();
+}
+
 export async function payloadPost<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${PAYLOAD_API_URL}${path}`, {
+  const res = await fetchWithTimeout(`${PAYLOAD_API_URL}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(await readErrorMessage(res));
+  if (!res.ok) throw new ApiError(await readErrorMessage(res), { status: res.status });
   return res.json();
 }
 

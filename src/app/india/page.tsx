@@ -3,14 +3,14 @@ import { WhatsappItemsGrid } from "@/components/features/catalog/whatsapp-items-
 import { Ico } from "@/components/ui/icon";
 import { LinkButton } from "@/components/ui/button";
 import { pillBase } from "@/components/ui/pill";
-import { api } from "@/lib/api";
+import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 import { cn, waLink } from "@/lib/utils";
 
 export default async function IndiaPage() {
   const [worlds, items, store] = await Promise.all([
     api.catalog.getWorlds(),
-    api.catalog.getWhatsappItems(),
-    api.store.get(),
+    safeCall(() => api.catalog.getWhatsappItems(), [], "catalog.getWhatsappItems (india)"),
+    safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (india)"),
   ]);
   const world = worlds.find((w) => w.id === "india")!;
   const consulta = `¡Hola ${store.name}! Quería ver el catálogo completo de Mundo India.\n¿Qué productos importados tenés disponibles?`;
