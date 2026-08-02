@@ -5,6 +5,7 @@ import type { Category, Finish, FinishId, Product, Size, WorldId } from "@/lib/a
 import { Ico } from "@/components/ui/icon";
 import { ActiveFilterChips } from "./active-filter-chips";
 import { FiltersSidebar } from "./filters-sidebar";
+import { SearchBar } from "./search-bar";
 import { SizeCatalog } from "./size-catalog";
 import { useShopFilter } from "./use-shop-filter";
 
@@ -32,6 +33,8 @@ export function ShopCatalog({
 
   return (
     <>
+      <SearchBar value={f.state.search} onChange={f.set.setSearch} />
+
       <div className="sec-head" style={{ marginBottom: 16, alignItems: "center" }}>
         <p className="text-ink-soft" style={{ fontSize: 13, margin: 0, display: "inline-flex", gap: 7, alignItems: "center" }}>
           <Ico.ruler style={{ fontSize: 15 }} /> Catálogo organizado por tamaño · Precio igual para todas las
@@ -48,7 +51,7 @@ export function ShopCatalog({
       <ActiveFilterChips f={f} categories={categories} />
 
       <div className="grid grid-cols-[248px_1fr] items-start gap-9 max-[880px]:grid-cols-1 max-[880px]:gap-[18px]">
-        <FiltersSidebar f={f} worldCats={worldCats} worldSizes={worldSizes} world={world} collapsed={!showFilters} />
+        <FiltersSidebar f={f} worldCats={worldCats} worldSizes={f.availableSizes} world={world} collapsed={!showFilters} />
         <div>
           <SizeCatalog
             products={f.filteredProducts}
