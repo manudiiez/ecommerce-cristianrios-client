@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Crumb } from "@/components/features/catalog/crumb";
 import { IndiaCta } from "@/components/features/catalog/india-cta";
 import { ShopCatalog } from "@/components/features/catalog/shop-catalog";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Ico } from "@/components/ui/icon";
 import { api, safeCall } from "@/lib/api";
 import type { WorldId } from "@/lib/api";
@@ -91,12 +92,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
             categories={categories}
           />
         ) : (
-          <div className="px-5 py-20 text-center">
-            <div className="mx-auto mb-5 flex h-[88px] w-[88px] rotate-[-4deg] items-center justify-center rounded-full border-[1.5px] border-line-strong font-script text-[46px] text-ink-soft">
-              ∅
-            </div>
-            <p className="text-ink-soft">Pronto cargamos productos en esta categoría.</p>
-          </div>
+          <EmptyState message="Pronto cargamos productos en esta categoría." />
         )}
       </div>
     </main>

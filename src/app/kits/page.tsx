@@ -1,5 +1,6 @@
 import { Crumb } from "@/components/features/catalog/crumb";
 import { KitCard } from "@/components/features/catalog/kit-card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { api, safeCall } from "@/lib/api";
 
 export default async function KitsPage() {
@@ -14,11 +15,15 @@ export default async function KitsPage() {
         <p>Conjuntos armados de figuras a un precio especial. Ideales para revender o para regalar completo.</p>
       </div>
       <div className="wrap section" style={{ paddingTop: 30 }}>
-        <div className="grid grid-3">
-          {kits.map((k) => (
-            <KitCard key={k.id} kit={k} />
-          ))}
-        </div>
+        {kits.length === 0 ? (
+          <EmptyState message="Todavía no hay kits disponibles por el momento." />
+        ) : (
+          <div className="grid grid-3">
+            {kits.map((k) => (
+              <KitCard key={k.id} kit={k} />
+            ))}
+          </div>
+        )}
       </div>
     </main>
   );

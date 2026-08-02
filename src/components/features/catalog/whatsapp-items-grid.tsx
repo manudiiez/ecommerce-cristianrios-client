@@ -1,5 +1,6 @@
 import type { Store, WhatsAppItem, WorldSlug } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Placeholder } from "@/components/ui/placeholder";
 import { ars, waLink } from "@/lib/utils";
 
@@ -12,6 +13,10 @@ export function WhatsappItemsGrid({
   store: Store;
   world: WorldSlug;
 }) {
+  if (items.length === 0) {
+    return <EmptyState message="No hay productos disponibles por WhatsApp en este momento." />;
+  }
+
   return (
     <div className="wa-gallery" style={{ marginBottom: 40 }}>
       {items.map((item, i) => (

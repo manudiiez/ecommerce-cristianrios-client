@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Category, Finish, FinishId, PriceQuote, Product, Size, Store } from "@/lib/api";
 import { ProductCard } from "@/components/features/catalog/product-card";
 import { Button, LinkButton } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Ico } from "@/components/ui/icon";
 import { Lightbox } from "@/components/ui/lightbox";
 import { Pill } from "@/components/ui/pill";
@@ -310,20 +311,24 @@ export function ProductDetailView({
             <h2 style={{ fontSize: 30 }}>Relacionados</h2>
           </div>
         </div>
-        <div className="grid grid-4">
-          {related.map((rp) => {
-            const cat = categories.find((c) => c.id === rp.cat);
-            return (
-              <ProductCard
-                key={rp.id}
-                product={rp}
-                categoryName={cat?.name ?? ""}
-                allSizes={allSizes}
-                finishes={finishes}
-              />
-            );
-          })}
-        </div>
+        {related.length === 0 ? (
+          <EmptyState message="Sin productos relacionados por ahora." />
+        ) : (
+          <div className="grid grid-4">
+            {related.map((rp) => {
+              const cat = categories.find((c) => c.id === rp.cat);
+              return (
+                <ProductCard
+                  key={rp.id}
+                  product={rp}
+                  categoryName={cat?.name ?? ""}
+                  allSizes={allSizes}
+                  finishes={finishes}
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
     </>
   );

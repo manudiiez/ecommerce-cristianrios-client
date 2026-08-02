@@ -1,6 +1,7 @@
 import { Countdown } from "@/components/ui/countdown";
 import { Ico } from "@/components/ui/icon";
 import { FlashCard } from "@/components/features/flash/flash-card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { pillBase, pillKindClass } from "@/components/ui/pill";
 import { api, safeCall } from "@/lib/api";
 import { ars, cn } from "@/lib/utils";
@@ -54,11 +55,15 @@ export default async function FlashPage() {
           </div>
         )}
 
-        <div className="relative grid grid-cols-3 gap-5 pb-[70px] max-[820px]:grid-cols-1">
-          {deals.map((f) => (
-            <FlashCard key={f.id} deal={f} />
-          ))}
-        </div>
+        {deals.length === 0 ? (
+          <EmptyState message="No hay ofertas flash activas en este momento." />
+        ) : (
+          <div className="relative grid grid-cols-3 gap-5 pb-[70px] max-[820px]:grid-cols-1">
+            {deals.map((f) => (
+              <FlashCard key={f.id} deal={f} />
+            ))}
+          </div>
+        )}
       </div>
     </main>
   );

@@ -11,7 +11,6 @@ interface WaTeaserProps {
 
 export function WaTeaser({ worlds, items, store }: WaTeaserProps) {
   const india = worlds.find((w) => w.id === "india");
-  if (items.length === 0) return null;
 
   return (
     <section className="section">
