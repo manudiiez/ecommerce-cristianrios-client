@@ -26,6 +26,8 @@ export function FlashDetailView({ deal }: { deal: FlashDeal }) {
   const [mainIdx, setMainIdx] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const hasImages = deal.images.length > 0;
+  const hasRegular = deal.regular != null;
+  const hasStock = deal.stockLeft != null && deal.stockTotal != null && deal.stockTotal > 0;
 
   const selectedValues = deal.variantGroups.map(
     (g) => g.values.find((v) => v.id === selected[g.id]) ?? g.values[0],
@@ -118,12 +120,14 @@ export function FlashDetailView({ deal }: { deal: FlashDeal }) {
 
         <div className="my-5 flex items-baseline gap-3">
           <span className="font-display text-[38px] font-semibold">{ars(deal.price)}</span>
-          <span className="text-[19px] text-ink-soft line-through">{ars(deal.regular)}</span>
+          {hasRegular && <span className="text-[19px] text-ink-soft line-through">{ars(deal.regular!)}</span>}
         </div>
 
-        <p className="text-ink-soft" style={{ fontSize: 13.5 }}>
-          Quedan {deal.stockLeft} de {deal.stockTotal} unidades.
-        </p>
+        {hasStock && (
+          <p className="text-ink-soft" style={{ fontSize: 13.5 }}>
+            Quedan {deal.stockLeft} de {deal.stockTotal} unidades.
+          </p>
+        )}
 
         <div style={{ display: "inline-block", color: "#fff" }}>
           <span className="text-[13px] opacity-60" style={{ color: "var(--color-ink-soft)" }}>

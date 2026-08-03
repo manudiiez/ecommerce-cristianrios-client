@@ -13,7 +13,8 @@ function pad(n: number) {
 export function FlashBar({ deal, onClose }: { deal: FlashDeal; onClose: () => void }) {
   const router = useRouter();
   const cd = useCountdown(deal.endsAt);
-  const pct = Math.round((1 - deal.price / deal.regular) * 100);
+  const hasRegular = deal.regular != null;
+  const pct = hasRegular ? Math.round((1 - deal.price / deal.regular!) * 100) : 0;
 
   const miniCellClass =
     "min-w-[30px] rounded-[5px] bg-[rgba(0,0,0,.28)] py-1 px-[7px] text-center text-sm max-[720px]:min-w-[26px] max-[720px]:px-1.5 max-[720px]:text-[12.5px]";
@@ -26,8 +27,10 @@ export function FlashBar({ deal, onClose }: { deal: FlashDeal; onClose: () => vo
           <Ico.bolt style={{ fontSize: 13 }} /> Oferta Flash
         </span>
         <span className="text-sm font-semibold max-[720px]:hidden">
-          <b className="font-display font-bold">{deal.name}</b> · −{pct}% · {ars(deal.price)}{" "}
-          <s className="ml-1 font-normal opacity-70">{ars(deal.regular)}</s> — {deal.kicker.toLowerCase()}
+          <b className="font-display font-bold">{deal.name}</b>
+          {hasRegular && <> · −{pct}%</>} · {ars(deal.price)}
+          {hasRegular && <s className="ml-1 font-normal opacity-70">{ars(deal.regular!)}</s>}
+          {deal.kicker && <> — {deal.kicker.toLowerCase()}</>}
         </span>
         <span className="hidden max-[720px]:block max-[720px]:min-w-0 max-[720px]:flex-1 max-[720px]:overflow-hidden max-[720px]:text-[13px] max-[720px]:text-ellipsis max-[720px]:whitespace-nowrap">
           <b className="font-display font-bold">{deal.name}</b>

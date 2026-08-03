@@ -9,6 +9,7 @@ import { ars, cn } from "@/lib/utils";
 export default async function FlashPage() {
   const deals = await safeCall(() => api.flash.getAll(), [], "flash.getAll (ofertas-flash)");
   const feat = deals[0];
+  const featHasRegular = feat?.regular != null;
 
   return (
     <main className="flash-zone animate-fade-in" id="main">
@@ -45,10 +46,12 @@ export default async function FlashPage() {
                 <span style={{ color: "#fff", fontWeight: 800, fontSize: 26, fontFamily: "var(--font-display)" }}>
                   {ars(feat.price)}
                 </span>
-                <s style={{ color: "rgba(255,255,255,.7)" }}>{ars(feat.regular)}</s>
-                <span className={cn(pillBase, pillKindClass.flash)} style={{ background: "rgba(0,0,0,.3)" }}>
-                  −{Math.round((1 - feat.price / feat.regular) * 100)}%
-                </span>
+                {featHasRegular && <s style={{ color: "rgba(255,255,255,.7)" }}>{ars(feat.regular!)}</s>}
+                {featHasRegular && (
+                  <span className={cn(pillBase, pillKindClass.flash)} style={{ background: "rgba(0,0,0,.3)" }}>
+                    −{Math.round((1 - feat.price / feat.regular!) * 100)}%
+                  </span>
+                )}
               </div>
             </div>
             <Countdown endsAt={feat.endsAt} />

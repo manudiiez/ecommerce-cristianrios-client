@@ -1,0 +1,1 @@
+- ahora el precio dos de ofertas flash es opcional asi que peude no aaprecer para comparar con el precio 

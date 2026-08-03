@@ -20,7 +20,8 @@ function pad(n: number) {
 export function FlashCarousel({ deals }: { deals: FlashDeal[] }) {
   const [active, setActive] = useState(0);
   const deal = deals[active];
-  const pct = Math.round((1 - deal.price / deal.regular) * 100);
+  const hasRegular = deal.regular != null;
+  const pct = hasRegular ? Math.round((1 - deal.price / deal.regular!) * 100) : 0;
   const { d, h, m } = useCountdown(deal.endsAt);
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export function FlashCarousel({ deals }: { deals: FlashDeal[] }) {
           <div className="fx-gallery relative max-[760px]:min-h-[220px]">
             <Placeholder tint="#3a2a22" label={deal.name} offset={active} media={coverImage(deal.images)} variant="large" style={{ height: "100%" }} />
             <div className="absolute top-[18px] left-[18px] z-[2]">
-              <span className={cn(pillBase, pillKindClass.flash)}>−{pct}%</span>
+              {hasRegular && <span className={cn(pillBase, pillKindClass.flash)}>−{pct}%</span>}
             </div>
           </div>
           <div className="relative z-[2] flex flex-col gap-3 py-10 px-11 text-white max-[760px]:py-7 max-[760px]:px-6">
@@ -49,7 +50,8 @@ export function FlashCarousel({ deals }: { deals: FlashDeal[] }) {
             <h3 className="font-display mt-1 text-[clamp(24px,3vw,34px)] font-bold">{deal.name}</h3>
             <p className="m-0 max-w-[40ch] text-[rgba(255,255,255,.85)]">{deal.blurb}</p>
             <div className="font-display flex items-baseline gap-2.5 text-2xl font-extrabold">
-              {ars(deal.price)} <s className="text-[15px] font-normal opacity-65">{ars(deal.regular)}</s>
+              {ars(deal.price)}{" "}
+              {hasRegular && <s className="text-[15px] font-normal opacity-65">{ars(deal.regular!)}</s>}
             </div>
             <div>
               <span className="text-[13px] opacity-60">Termina en:</span>{" "}

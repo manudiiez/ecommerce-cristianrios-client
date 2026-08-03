@@ -133,12 +133,12 @@ export interface FlashVariantGroup {
 export interface FlashDeal {
   id: string;
   name: string;
-  kicker: string;
+  kicker?: string;
   blurb: string;
   price: number;
-  regular: number;
-  stockLeft: number;
-  stockTotal: number;
+  regular?: number;
+  stockLeft?: number;
+  stockTotal?: number;
   endsAt: number;
   variantGroups: FlashVariantGroup[];
   images: GalleryImage[];

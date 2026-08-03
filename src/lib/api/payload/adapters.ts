@@ -327,12 +327,12 @@ interface PayloadFlashVariantGroup {
 export interface PayloadFlashDeal {
   slug: string;
   name: string;
-  kicker: string;
+  kicker?: string | null;
   blurb: string;
   price: number;
-  regular: number;
-  stockLeft: number;
-  stockTotal: number;
+  regular?: number | null;
+  stockLeft?: number | null;
+  stockTotal?: number | null;
   endsAt: number;
   variantGroups: PayloadFlashVariantGroup[];
   images?: PayloadGalleryImage[] | null;
@@ -342,12 +342,12 @@ export function mapFlashDeal(raw: PayloadFlashDeal): FlashDeal {
   return {
     id: raw.slug,
     name: raw.name,
-    kicker: raw.kicker,
+    kicker: raw.kicker ?? undefined,
     blurb: raw.blurb,
     price: raw.price,
-    regular: raw.regular,
-    stockLeft: raw.stockLeft,
-    stockTotal: raw.stockTotal,
+    regular: raw.regular ?? undefined,
+    stockLeft: raw.stockLeft ?? undefined,
+    stockTotal: raw.stockTotal ?? undefined,
     endsAt: raw.endsAt,
     variantGroups: raw.variantGroups.map((g) => ({
       id: g.slug,
