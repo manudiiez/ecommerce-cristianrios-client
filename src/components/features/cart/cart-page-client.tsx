@@ -136,7 +136,8 @@ export function CartPageClient({ store }: { store: Store }) {
         return;
       }
       cart.clear();
-      localStorage.removeItem(FORM_KEY);
+      const { notas: _notas, ...toPersist } = form;
+      localStorage.setItem(FORM_KEY, JSON.stringify(toPersist));
       setConfirmed(result.order);
       window.scrollTo({ top: 0, behavior: "instant" });
     } catch {
