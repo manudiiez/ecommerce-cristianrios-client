@@ -19,7 +19,7 @@ export function SearchBar({ value, onChange }: SearchBarProps) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Buscar por nombre o código..."
-        className="w-full rounded-full border-[1.5px] border-line-strong bg-surface py-2.5 pr-4 pl-11 text-sm text-ink placeholder:text-ink-soft outline-none transition duration-150 focus:border-ink"
+        className="w-full rounded-full border-[1.5px] border-line-strong bg-surface py-2.5 pr-4 pl-11 text-sm max-[640px]:text-base text-ink placeholder:text-ink-soft outline-none transition duration-150 focus:border-ink"
       />
       {value && (
         <button

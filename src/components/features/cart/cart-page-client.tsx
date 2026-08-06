@@ -15,7 +15,7 @@ const FORM_KEY = "hanna_form";
 const fieldClass = "mb-3.5 flex flex-col gap-1.5";
 const fieldLabelClass = "text-[12.5px] font-semibold tracking-[0.03em]";
 const fieldInputClass =
-  "rounded border-[1.5px] border-line-strong bg-surface py-3 px-3.5 font-[inherit] text-[14.5px] text-ink outline-none focus:border-ink";
+  "rounded border-[1.5px] border-line-strong bg-surface py-3 px-3.5 font-[inherit] text-[14.5px] max-[640px]:text-base text-ink outline-none focus:border-ink";
 
 const PROVINCIA_OPTIONS: { value: string; label: string }[] = [
   { value: "buenos-aires", label: "Buenos Aires" },
@@ -214,7 +214,7 @@ export function CartPageClient({ store }: { store: Store }) {
               placeholder="Nombre y apellido"
             />
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+          <div className="grid grid-cols-2 gap-3 max-[540px]:grid-cols-1">
             <div className={fieldClass}>
               <label className={fieldLabelClass}>WhatsApp *</label>
               <input
@@ -239,20 +239,26 @@ export function CartPageClient({ store }: { store: Store }) {
           </div>
           <div className={fieldClass}>
             <label className={fieldLabelClass}>Provincia *</label>
-            <select
-              className={fieldInputClass}
-              value={form.envio?.provincia || ""}
-              onChange={(e) => setEnvio("provincia", e.target.value)}
-            >
-              <option value="" disabled>
-                Elegí tu provincia
-              </option>
-              {PROVINCIA_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
+            <div className="relative">
+              <select
+                className={`${fieldInputClass} w-full appearance-none pr-9 cursor-pointer`}
+                value={form.envio?.provincia || ""}
+                onChange={(e) => setEnvio("provincia", e.target.value)}
+              >
+                <option value="" disabled>
+                  Elegí tu provincia
                 </option>
-              ))}
-            </select>
+                {PROVINCIA_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <Ico.arrow
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 rotate-90 text-ink-soft"
+                style={{ fontSize: 14 }}
+              />
+            </div>
           </div>
           <div className={fieldClass}>
             <label className={fieldLabelClass}>Departamento / Localidad *</label>
@@ -272,7 +278,7 @@ export function CartPageClient({ store }: { store: Store }) {
               placeholder="Número de la casa y nombre de la calle"
             />
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+          <div className="grid grid-cols-2 gap-3 max-[540px]:grid-cols-1">
             <div className={fieldClass}>
               <label className={fieldLabelClass}>Piso/depto/barrio (opcional)</label>
               <input
