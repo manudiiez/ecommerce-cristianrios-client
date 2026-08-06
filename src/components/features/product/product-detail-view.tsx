@@ -11,6 +11,7 @@ import { Pill } from "@/components/ui/pill";
 import { Placeholder } from "@/components/ui/placeholder";
 import { QtyStepper } from "@/components/ui/qty-stepper";
 import { useCart } from "@/hooks/use-cart";
+import { useSwipe } from "@/hooks/use-swipe";
 import { mediaUrl, productImage, productImageIndex } from "@/lib/images";
 import { discountApplies, toPriceResult, worldAccent } from "@/lib/pricing";
 import { ars, cn, waLink } from "@/lib/utils";
@@ -58,6 +59,22 @@ export function ProductDetailView({
   const hasImages = product.images.length > 0;
   const mainIdx =
     manualSelection?.key === selectionKey ? manualSelection.idx : productImageIndex(product.images, finishId);
+
+  const galleryCount = product.images.length;
+  const goToIndex = (idx: number) => {
+    const next = ((idx % galleryCount) + galleryCount) % galleryCount;
+    setManualSelection({ key: selectionKey, idx: next });
+  };
+  const mainSwipe = useSwipe({
+    onSwipeLeft: () => goToIndex(mainIdx + 1),
+    onSwipeRight: () => goToIndex(mainIdx - 1),
+    disabled: galleryCount <= 1,
+  });
+  const legacySwipe = useSwipe({
+    onSwipeLeft: () => setLegacyIdx((i) => (i + 1) % GALLERY_VIEWS.length),
+    onSwipeRight: () => setLegacyIdx((i) => (i - 1 + GALLERY_VIEWS.length) % GALLERY_VIEWS.length),
+    disabled: GALLERY_VIEWS.length <= 1,
+  });
 
   const displayFinishId = finishId ?? product.finishes[0];
   const pr = toPriceResult(priceMap[`${sizeId}|${displayFinishId}`], product.discount?.label);
@@ -108,8 +125,12 @@ export function ProductDetailView({
                 variant="large"
                 sizes="(max-width: 880px) 100vw, 50vw"
                 zoomable
-                style={{ aspectRatio: "1", borderRadius: "var(--radius-lg)", cursor: "pointer" }}
-                onClick={() => setLightboxIndex(mainIdx)}
+                style={{ ...mainSwipe.style, aspectRatio: "1", borderRadius: "var(--radius-lg)", cursor: "pointer" }}
+                onClick={() => {
+                  if (mainSwipe.wasDragging()) return;
+                  setLightboxIndex(mainIdx);
+                }}
+                {...mainSwipe.handlers}
               />
               <div className="grid grid-cols-4 gap-3">
                 {product.images.map((img, i) => (
@@ -138,7 +159,8 @@ export function ProductDetailView({
                 label={product.name}
                 tag={finishId === "pintada" ? "Pintada a mano" : "Yeso natural"}
                 offset={legacyIdx}
-                style={{ aspectRatio: "1", borderRadius: "var(--radius-lg)" }}
+                style={{ ...legacySwipe.style, aspectRatio: "1", borderRadius: "var(--radius-lg)" }}
+                {...legacySwipe.handlers}
               />
               <div className="grid grid-cols-4 gap-3">
                 {GALLERY_VIEWS.map((v, i) => (

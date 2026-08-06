@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import type { Media } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
+import { useSwipe } from "@/hooks/use-swipe";
 import { mediaUrl } from "@/lib/images";
 
 interface LightboxProps {
@@ -27,6 +28,7 @@ export function Lightbox({ images, index, onIndexChange, onClose }: LightboxProp
 
   const goPrev = useCallback(() => onIndexChange((index - 1 + count) % count), [index, count, onIndexChange]);
   const goNext = useCallback(() => onIndexChange((index + 1) % count), [index, count, onIndexChange]);
+  const swipe = useSwipe({ onSwipeLeft: goNext, onSwipeRight: goPrev, disabled: count <= 1 });
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -80,7 +82,9 @@ export function Lightbox({ images, index, onIndexChange, onClose }: LightboxProp
       )}
       <div
         className="relative h-full max-h-[86vh] w-full max-w-[900px]"
+        style={swipe.style}
         onClick={(e) => e.stopPropagation()}
+        {...swipe.handlers}
       >
         <Image
           src={src}

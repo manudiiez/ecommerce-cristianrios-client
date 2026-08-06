@@ -45,6 +45,10 @@ interface PlaceholderProps {
   className?: string;
   style?: CSSProperties;
   onClick?: () => void;
+  onPointerDown?: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onPointerMove?: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onPointerUp?: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onPointerCancel?: (e: React.PointerEvent<HTMLDivElement>) => void;
   media?: Media | null;
   variant?: "thumbnail" | "large";
   sizes?: string;
@@ -61,6 +65,10 @@ export function Placeholder({
   className,
   style,
   onClick,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
   media,
   variant = "thumbnail",
   sizes = "(max-width: 640px) 50vw, 300px",
@@ -77,6 +85,10 @@ export function Placeholder({
       className={classes}
       style={{ ["--ph-tint" as string]: t, ...style }}
       onClick={onClick}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
       role={onClick ? "button" : undefined}
     >
       <Image
