@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Category, Finish, FinishId, PriceQuote, Product, Size, Store } from "@/lib/api";
 import { ProductCard } from "@/components/features/catalog/product-card";
 import { Button, LinkButton } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Ico } from "@/components/ui/icon";
 import { Lightbox } from "@/components/ui/lightbox";
 import { Pill } from "@/components/ui/pill";
@@ -22,7 +23,7 @@ const optActiveClass = "border-ink bg-paper-2";
 
 interface ProductDetailViewProps {
   product: Product;
-  category: Category;
+  category: Category | null;
   productSizes: Size[];
   allSizes: Record<string, Size>;
   finishes: Record<FinishId, Finish>;
@@ -47,23 +48,25 @@ export function ProductDetailView({
 }: ProductDetailViewProps) {
   const cart = useCart();
   const [sizeId, setSizeId] = useState(initialSizeId);
-  const [finishId, setFinishId] = useState<FinishId>(product.finishes[0]);
+  const [finishId, setFinishId] = useState<FinishId | undefined>(undefined);
   const [qty, setQty] = useState(1);
   const [legacyIdx, setLegacyIdx] = useState(0);
   const [manualSelection, setManualSelection] = useState<{ key: string; idx: number } | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const selectionKey = `${sizeId}|${finishId}`;
+  const selectionKey = finishId ?? "";
 
   const hasImages = product.images.length > 0;
   const mainIdx =
-    manualSelection?.key === selectionKey ? manualSelection.idx : productImageIndex(product.images, sizeId, finishId);
+    manualSelection?.key === selectionKey ? manualSelection.idx : productImageIndex(product.images, finishId);
 
-  const pr = toPriceResult(priceMap[`${sizeId}|${finishId}`], product.discount?.label);
+  const displayFinishId = finishId ?? product.finishes[0];
+  const pr = toPriceResult(priceMap[`${sizeId}|${displayFinishId}`], product.discount?.label);
   const savePct = pr.was ? Math.round((1 - pr.price / pr.was) * 100) : 0;
   const currentSize = allSizes[sizeId];
 
   const addToCart = () => {
-    const media = productImage(product.images, sizeId, finishId);
+    if (!finishId) return;
+    const media = productImage(product.images, finishId);
     cart.add({
       key: `${product.id}|${sizeId}|${finishId}`,
       id: product.id,
@@ -134,7 +137,6 @@ export function ProductDetailView({
                 cat={product.cat}
                 label={product.name}
                 tag={finishId === "pintada" ? "Pintada a mano" : "Yeso natural"}
-                id={product.id}
                 offset={legacyIdx}
                 style={{ aspectRatio: "1", borderRadius: "var(--radius-lg)" }}
               />
@@ -145,7 +147,6 @@ export function ProductDetailView({
                     world={product.world}
                     cat={product.cat}
                     label={product.name}
-                    id={`${product.id}-${i}`}
                     offset={i}
                     active={i === legacyIdx}
                     className={cn(
@@ -163,9 +164,11 @@ export function ProductDetailView({
 
         {/* Info */}
         <div>
-          <span className="kicker" style={{ color: product.world === "religioso" ? "var(--color-clay-deep)" : "var(--color-rose-deep)" }}>
-            {category.name}
-          </span>
+          {category && (
+            <span className="kicker" style={{ color: product.world === "religioso" ? "var(--color-clay-deep)" : "var(--color-rose-deep)" }}>
+              {category.name}
+            </span>
+          )}
           <h1 className="display">{product.name}</h1>
           <div style={{ display: "flex", gap: 8, margin: "4px 0 0", flexWrap: "wrap" }}>
             {product.internalCode && <Pill kind="outline">{product.internalCode}</Pill>}
@@ -193,7 +196,7 @@ export function ProductDetailView({
                 <Ico.brush style={{ verticalAlign: "-2px", marginRight: 6 }} />
                 Terminación
               </b>
-              <span className="text-[13px] text-ink-soft">{finishes[finishId].label}</span>
+              <span className="text-[13px] text-ink-soft">{finishId ? finishes[finishId].label : "Elegí una opción"}</span>
             </div>
             <div className="flex flex-wrap gap-2.5">
               {product.finishes.map((fid) => {
@@ -235,8 +238,8 @@ export function ProductDetailView({
             </div>
             <div className="flex flex-wrap gap-2.5">
               {productSizes.map((s) => {
-                const pp = toPriceResult(priceMap[`${s.id}|${finishId}`], product.discount?.label);
-                const hasSizeDisc = discountApplies(product.discount, s.id, finishId);
+                const pp = toPriceResult(priceMap[`${s.id}|${displayFinishId}`], product.discount?.label);
+                const hasSizeDisc = discountApplies(product.discount, s.id, displayFinishId);
                 const active = s.id === sizeId;
                 return (
                   <div key={s.id} className={cn(optClass, active && optActiveClass)} onClick={() => setSizeId(s.id)}>
@@ -256,14 +259,14 @@ export function ProductDetailView({
           {/* CANTIDAD + ACCIONES */}
           <div className="my-[26px] mb-5 flex flex-wrap items-center gap-3">
             <QtyStepper value={qty} onChange={setQty} />
-            <Button variant="dark" size="lg" onClick={addToCart}>
+            <Button variant="dark" size="lg" onClick={addToCart} disabled={!finishId}>
               <Ico.cart style={{ fontSize: 18 }} /> Agregar al pedido
             </Button>
             <LinkButton
               variant="wa"
               href={waLink(
                 store.whatsapp,
-                `¡Hola! Me interesa: ${product.name}\nTamaño: ${currentSize ? currentSize.label : sizeId}\nTerminación: ${finishes[finishId].label}\nCantidad: ${qty}\nPrecio ref.: ${ars(pr.price)} c/u`,
+                `¡Hola! Me interesa: ${product.name}\nTamaño: ${currentSize ? currentSize.label : sizeId}\nTerminación: ${finishId ? finishes[finishId].label : "Sin elegir"}\nCantidad: ${qty}\nPrecio ref.: ${ars(pr.price)} c/u`,
               )}
               target="_blank"
               rel="noreferrer"
@@ -271,6 +274,11 @@ export function ProductDetailView({
               <Ico.wa style={{ fontSize: 18 }} /> Consultar
             </LinkButton>
           </div>
+          {!finishId && (
+            <p className="text-ink-soft" style={{ fontSize: 13, marginTop: -14, marginBottom: 6 }}>
+              Elegí una terminación para agregar al pedido.
+            </p>
+          )}
           <p className="text-ink-soft" style={{ fontSize: 13, marginTop: -6 }}>
             No se paga en la web. Sumás al pedido y coordinamos pago y envío por WhatsApp o email.
           </p>
@@ -282,14 +290,6 @@ export function ProductDetailView({
               </span>
               <div>
                 <b>Envíos a todo el país.</b> <span className="text-ink-soft">Coordinamos por correo o transporte según la zona.</span>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 text-sm">
-              <span className="w-5 shrink-0 text-ink-soft">
-                <Ico.box />
-              </span>
-              <div>
-                <b>Precio mayorista y minorista.</b> <span className="text-ink-soft">Por cantidad mejoramos el precio — consultanos.</span>
               </div>
             </div>
             <div className="flex items-start gap-3 text-sm">
@@ -311,21 +311,24 @@ export function ProductDetailView({
             <h2 style={{ fontSize: 30 }}>Relacionados</h2>
           </div>
         </div>
-        <div className="grid grid-4">
-          {related.map((rp) => {
-            const cat = categories.find((c) => c.id === rp.cat);
-            return (
-              <ProductCard
-                key={rp.id}
-                product={rp}
-                categoryName={cat?.name ?? ""}
-                categoryHasDiscount={!!cat?.discount}
-                allSizes={allSizes}
-                finishes={finishes}
-              />
-            );
-          })}
-        </div>
+        {related.length === 0 ? (
+          <EmptyState message="Sin productos relacionados por ahora." />
+        ) : (
+          <div className="grid grid-4">
+            {related.map((rp) => {
+              const cat = categories.find((c) => c.id === rp.cat);
+              return (
+                <ProductCard
+                  key={rp.id}
+                  product={rp}
+                  categoryName={cat?.name ?? ""}
+                  allSizes={allSizes}
+                  finishes={finishes}
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
     </>
   );

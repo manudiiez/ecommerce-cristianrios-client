@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Jost, Pinyon_Script } from "next/font/google";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { CartProvider } from "@/hooks/use-cart";
-import { api } from "@/lib/api";
+import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -23,8 +23,12 @@ const pinyon = Pinyon_Script({
   weight: "400",
 });
 
+/** Todo el árbol de rutas se renderiza en runtime — el build no depende de
+ * que Payload esté accesible durante `next build` (ver Dockerfile). */
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
-  const store = await api.store.get();
+  const store = await safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (metadata)");
   return {
     title: store.tagline ? `${store.name} · ${store.tagline}` : store.name,
     description:
@@ -34,10 +38,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [worlds, categories, store, soonestFlash] = await Promise.all([
-    api.catalog.getWorlds(),
-    api.catalog.getCategories(),
-    api.store.get(),
-    api.flash.getSoonest(),
+    safeCall(() => api.catalog.getWorlds(), [], "catalog.getWorlds (layout)"),
+    safeCall(() => api.catalog.getCategories(), [], "catalog.getCategories (layout)"),
+    safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (layout)"),
+    safeCall(() => api.flash.getSoonest(), null, "flash.getSoonest (layout)"),
   ]);
 
   return (

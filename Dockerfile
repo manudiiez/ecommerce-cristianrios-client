@@ -4,10 +4,6 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 
-ARG NEXT_PUBLIC_USE_MOCKS=false
-
-ENV NEXT_PUBLIC_USE_MOCKS=$NEXT_PUBLIC_USE_MOCKS
-
 RUN npm run build
 
 FROM node:20-alpine AS runner

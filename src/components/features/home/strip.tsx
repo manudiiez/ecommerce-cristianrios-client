@@ -1,6 +1,5 @@
 const ITEMS = [
   "Envíos a todo el país",
-  "Precios mayoristas y minoristas",
   "Pedido sin pago online",
   "Pintadas a mano",
   "Kits para revender",

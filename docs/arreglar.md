@@ -1,0 +1,4 @@
+- Arreglar el input select de provincia para que se vea bonito
+- Hacer algun tipo de almacenamiento para que en el momento que un cliente use el mismo dispositivo para hacer un pedido, se le autocompleten los datos.
+- en holistico en el catalogo no me deja cambiar de tamano si no selecciono una categoria.
+- el tamano de los inputs minimo de 16px en mobile y ademas en hacer el pedido los inputs email  y codigo postal se salen de la pantalla, ponerlos uno abajo del otro, porque justo esos son los que estan en doble columna.

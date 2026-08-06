@@ -107,4 +107,10 @@ export const Ico = {
       <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3" />
     </svg>
   ),
+  search: (p: SVGProps<SVGSVGElement>) => (
+    <svg {...base(p)} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <circle cx={11} cy={11} r={7} />
+      <path d="m21 21-4.3-4.3" />
+    </svg>
+  ),
 };

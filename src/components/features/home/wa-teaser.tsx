@@ -1,15 +1,16 @@
-import type { Category, World } from "@/lib/api";
-import { WaCategoriesCarousel } from "./wa-categories-carousel";
-import { WaCategoryPill } from "./wa-category-pill";
+import type { Store, WhatsAppItem, World } from "@/lib/api";
+import { WhatsappItemsGrid } from "@/components/features/catalog/whatsapp-items-grid";
+import { LinkButton } from "@/components/ui/button";
+import { Ico } from "@/components/ui/icon";
 
 interface WaTeaserProps {
   worlds: World[];
-  categories: Category[];
+  items: WhatsAppItem[];
+  store: Store;
 }
 
-export function WaTeaser({ worlds, categories }: WaTeaserProps) {
+export function WaTeaser({ worlds, items, store }: WaTeaserProps) {
   const india = worlds.find((w) => w.id === "india");
-  const wa = categories.filter((c) => c.mode === "whatsapp");
 
   return (
     <section className="section">
@@ -26,18 +27,15 @@ export function WaTeaser({ worlds, categories }: WaTeaserProps) {
           </p>
         )}
         <p className="text-ink-soft" style={{ maxWidth: "60ch", marginBottom: 24 }}>
-          Estas categorías rotan mucho de stock, así que las atendemos personalmente. Consultá disponibilidad y
+          Estos productos rotan mucho de stock, así que los atendemos personalmente. Consultá disponibilidad y
           fragancias del día por WhatsApp.
         </p>
-        {wa.length > 4 ? (
-          <WaCategoriesCarousel categories={wa} />
-        ) : (
-          <div className="flex flex-wrap gap-[10px]">
-            {wa.map((c) => (
-              <WaCategoryPill key={c.id} category={c} />
-            ))}
-          </div>
-        )}
+        <WhatsappItemsGrid items={items.slice(0, 4)} store={store} world="india" />
+        <div style={{ textAlign: "center" }}>
+          <LinkButton variant="wa" size="lg" href="/india">
+            <Ico.wa style={{ fontSize: 20 }} /> Ver catálogo completo
+          </LinkButton>
+        </div>
       </div>
     </section>
   );

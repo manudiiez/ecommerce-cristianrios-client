@@ -69,7 +69,6 @@ export function Footer({ categories, store, worlds }: FooterProps) {
               <li key={c.id}>
                 <Link href={`/categoria/${c.id}`} className={linkClass}>
                   {c.name}
-                  {c.mode === "whatsapp" ? " ·wsp" : ""}
                 </Link>
               </li>
             ))}
@@ -107,7 +106,7 @@ export function Footer({ categories, store, worlds }: FooterProps) {
       <div className="wrap flex flex-wrap justify-between gap-4 border-t border-[rgba(255,255,255,.12)] py-5 text-[12.5px]">
         <span>
           © {new Date().getFullYear()} {store.name}
-          {store.tagline ? ` · ${store.tagline}` : ""}. Distribuidora mayorista y minorista.
+          {store.tagline ? ` · ${store.tagline}` : ""}. 
         </span>
         <span>No se realizan pagos online — coordinamos por WhatsApp o email.</span>
       </div>

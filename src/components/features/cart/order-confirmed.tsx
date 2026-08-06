@@ -44,10 +44,7 @@ export function OrderConfirmed({ order, store }: { order: Order; store: Store })
               </span>
               <div>
                 <b className="block text-[14.5px]">Te contactamos</b>
-                <small className="text-[13px] text-ink-soft">
-                  Por {order.canal === "email" ? "email" : order.canal === "whatsapp" ? "WhatsApp" : "WhatsApp o email"}{" "}
-                  para confirmar stock y precio final.
-                </small>
+                <small className="text-[13px] text-ink-soft">Por WhatsApp o email para confirmar stock y precio final.</small>
               </div>
             </div>
             <div className={cstepClass}>
@@ -68,7 +65,7 @@ export function OrderConfirmed({ order, store }: { order: Order; store: Store })
               </span>
               <b className="font-display text-2xl font-semibold">{ars(order.total)}</b>
             </div>
-            <small className="text-ink-soft">Total estimado — el precio final puede mejorar por cantidad (mayorista).</small>
+            <small className="text-ink-soft">Total estimado — el precio final puede mejorar por cantidad.</small>
           </div>
 
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 24 }}>

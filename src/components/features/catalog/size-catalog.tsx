@@ -1,5 +1,6 @@
 import type { Category, Finish, FinishId, Product, Size } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ars } from "@/lib/utils";
 import { ProductCard } from "./product-card";
 
@@ -48,12 +49,7 @@ export function SizeCatalog({
   if (totalCount === 0) {
     return (
       <div>
-        <div className="px-5 py-20 text-center">
-          <div className="mx-auto mb-5 flex h-[88px] w-[88px] rotate-[-4deg] items-center justify-center rounded-full border-[1.5px] border-line-strong font-script text-[46px] text-ink-soft">
-            ∅
-          </div>
-          <p className="text-ink-soft">Ninguna figura coincide con los filtros.</p>
-        </div>
+        <EmptyState message="Ninguna figura coincide con los filtros." />
         <div className="mt-8 flex flex-col items-center gap-[14px]">{sizeNav}</div>
       </div>
     );
@@ -82,7 +78,6 @@ export function SizeCatalog({
                 product={p}
                 sizeId={activeSize.id}
                 categoryName={cat?.name ?? ""}
-                categoryHasDiscount={!!cat?.discount}
                 allSizes={allSizes}
                 finishes={finishes}
               />

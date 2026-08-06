@@ -34,9 +34,7 @@ export interface PayloadCategory {
   slug: string;
   name: string;
   world: { slug: string };
-  mode: "catalog" | "whatsapp";
   count: number;
-  discount?: { pct: number | null; label: string | null } | null;
   note?: string | null;
 }
 
@@ -44,7 +42,7 @@ export interface PayloadSize {
   slug: string;
   label: string;
   price: number;
-  paintedAdd: number;
+  paintedPrice: number;
 }
 
 export interface PayloadFinish {
@@ -76,7 +74,6 @@ export interface PayloadGalleryImage {
 }
 
 export interface PayloadProductImage extends PayloadGalleryImage {
-  size?: { slug: string } | null;
   finish?: { slug: string } | null;
 }
 
@@ -91,9 +88,10 @@ interface PayloadDiscount {
 
 export interface PayloadProduct {
   slug: string;
-  name: string;
+  name?: string | null;
+  displayTitle: string;
   internalCode?: string | null;
-  category: { slug: string };
+  category?: { slug: string } | null;
   world: { slug: string };
   availableSizes: { slug: string }[];
   finishes: { slug: string }[];
@@ -108,12 +106,10 @@ export interface PayloadProduct {
 export interface PayloadWhatsAppItem {
   id: number;
   name: string;
-  category: { id: number; slug: string; name: string };
-  world: { slug: string };
   blurb?: string | null;
   waMessage?: string | null;
   price?: number | null;
-  image?: PayloadMedia | null;
+  images?: PayloadGalleryImage[] | null;
 }
 
 export function mapWorld(raw: PayloadWorld): World {
@@ -133,14 +129,12 @@ export function mapCategory(raw: PayloadCategory): Category {
     world: raw.world.slug as WorldSlug,
     name: raw.name,
     count: raw.count,
-    mode: raw.mode,
-    discount: raw.discount?.pct != null ? { pct: raw.discount.pct, label: raw.discount.label ?? "" } : undefined,
     note: raw.note ?? undefined,
   };
 }
 
 export function mapSize(raw: PayloadSize): Size {
-  return { id: raw.slug, label: raw.label, price: raw.price, paintedAdd: raw.paintedAdd };
+  return { id: raw.slug, label: raw.label, price: raw.price, paintedAdd: raw.paintedPrice - raw.price };
 }
 
 export function mapFinish(raw: PayloadFinish): Finish {
@@ -167,7 +161,6 @@ export function mapProductImage(raw: PayloadProductImage): ProductImage {
   return {
     image: mapMedia(raw.image),
     cover: raw.cover,
-    size: raw.size?.slug,
     finish: raw.finish?.slug as FinishId | undefined,
   };
 }
@@ -186,9 +179,9 @@ function mapDiscount(raw?: PayloadDiscount | null): ProductDiscount | undefined 
 export function mapProduct(raw: PayloadProduct): Product {
   return {
     id: raw.slug,
-    cat: raw.category.slug,
+    cat: raw.category?.slug,
     world: raw.world.slug as WorldId,
-    name: raw.name,
+    name: raw.name || raw.displayTitle || "Sin título",
     internalCode: raw.internalCode ?? undefined,
     availableSizes: raw.availableSizes.map((s) => s.slug),
     finishes: raw.finishes.map((f) => f.slug as FinishId),
@@ -201,22 +194,20 @@ export function mapProduct(raw: PayloadProduct): Product {
   };
 }
 
-function defaultWaMessage(name: string, categoryName?: string): string {
-  return categoryName
-    ? `¡Hola! Me interesa: ${name} (${categoryName}). ¿Tenés stock?`
-    : `¡Hola! Me interesa: ${name}. ¿Tenés stock?`;
+function defaultWaMessage(name: string): string {
+  return `¡Hola! Me interesa: ${name}. ¿Tenés stock?`;
 }
 
 export function mapWhatsAppItem(raw: PayloadWhatsAppItem): WhatsAppItem {
+  const images = raw.images?.map(mapGalleryImage) ?? [];
+  const cover = images.find((i) => i.cover) ?? images[0];
   return {
     id: String(raw.id),
-    cat: raw.category.slug,
-    world: raw.world.slug as WorldSlug,
     name: raw.name,
     blurb: raw.blurb ?? "",
     price: raw.price ?? null,
-    waMessage: raw.waMessage?.trim() || defaultWaMessage(raw.name, raw.category.name),
-    image: raw.image ? mapMedia(raw.image) : null,
+    waMessage: raw.waMessage?.trim() || defaultWaMessage(raw.name),
+    image: cover?.image ?? null,
   };
 }
 
@@ -227,6 +218,7 @@ export interface PayloadStore {
   whatsappDisplay: string | null;
   email: string;
   instagram: string | null;
+  minOrderTotal: number;
 }
 
 const PLACEHOLDER_STORE_NAME = "Hanna · Yesos y Aromas";
@@ -241,6 +233,7 @@ export function mapStore(raw: PayloadStore): Store {
     whatsappDisplay: raw.whatsappDisplay ?? null,
     email: raw.email || PLACEHOLDER_STORE_EMAIL,
     instagram: raw.instagram ?? null,
+    minOrderTotal: raw.minOrderTotal ?? 0,
   };
 }
 
@@ -259,7 +252,7 @@ export interface PayloadKit {
   world: { slug: string };
   items: PayloadKitItem[];
   price: number;
-  regular: number;
+  regular?: number | null;
   note?: string | null;
   tag?: string | null;
   images?: PayloadGalleryImage[] | null;
@@ -283,7 +276,7 @@ export function mapKit(raw: PayloadKit): Kit {
     blurb: raw.blurb,
     items: raw.items.map(mapKitItem),
     price: raw.price,
-    regular: raw.regular,
+    regular: raw.regular ?? undefined,
     note: raw.note ?? undefined,
     tag: raw.tag ?? undefined,
     images: raw.images?.map(mapGalleryImage) ?? [],
@@ -317,7 +310,6 @@ export function mapOrder(raw: PayloadOrder): Order {
     count: raw.count,
     lines: raw.items.length,
     total: raw.total,
-    canal: raw.form.canal || "cualquiera",
   };
 }
 
@@ -335,12 +327,12 @@ interface PayloadFlashVariantGroup {
 export interface PayloadFlashDeal {
   slug: string;
   name: string;
-  kicker: string;
+  kicker?: string | null;
   blurb: string;
   price: number;
-  regular: number;
-  stockLeft: number;
-  stockTotal: number;
+  regular?: number | null;
+  stockLeft?: number | null;
+  stockTotal?: number | null;
   endsAt: number;
   variantGroups: PayloadFlashVariantGroup[];
   images?: PayloadGalleryImage[] | null;
@@ -350,12 +342,12 @@ export function mapFlashDeal(raw: PayloadFlashDeal): FlashDeal {
   return {
     id: raw.slug,
     name: raw.name,
-    kicker: raw.kicker,
+    kicker: raw.kicker ?? undefined,
     blurb: raw.blurb,
     price: raw.price,
-    regular: raw.regular,
-    stockLeft: raw.stockLeft,
-    stockTotal: raw.stockTotal,
+    regular: raw.regular ?? undefined,
+    stockLeft: raw.stockLeft ?? undefined,
+    stockTotal: raw.stockTotal ?? undefined,
     endsAt: raw.endsAt,
     variantGroups: raw.variantGroups.map((g) => ({
       id: g.slug,

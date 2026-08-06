@@ -2,7 +2,7 @@ import { Crumb } from "@/components/features/catalog/crumb";
 import { Ico, type IconName } from "@/components/ui/icon";
 import { LinkButton } from "@/components/ui/button";
 import { pillBase, pillKindClass } from "@/components/ui/pill";
-import { api } from "@/lib/api";
+import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 import { cn, mailLink, waLink } from "@/lib/utils";
 
 const STEPS: { ic: IconName; t: string; d: string }[] = [
@@ -19,13 +19,13 @@ const STEPS: { ic: IconName; t: string; d: string }[] = [
   {
     ic: "chat",
     t: "Te contactamos",
-    d: "Nos comunicamos por WhatsApp o email para confirmar stock y el precio final (mayorista si aplica).",
+    d: "Nos comunicamos por WhatsApp o email para confirmar stock y el precio final.",
   },
   { ic: "truck", t: "Pago y envío", d: "Coordinamos la forma de pago y el envío a tu zona o el retiro. ¡Listo!" },
 ];
 
 export default async function ContactoPage() {
-  const store = await api.store.get();
+  const store = await safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (contacto)");
 
   return (
     <main className="animate-fade-in" id="main">

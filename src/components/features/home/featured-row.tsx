@@ -3,6 +3,7 @@ import type { Category, Finish, FinishId, Product, Size, World, WorldId } from "
 import { Ico } from "@/components/ui/icon";
 import { ProductCard } from "@/components/features/catalog/product-card";
 import { FeaturedCarousel } from "@/components/features/home/featured-carousel";
+import { EmptyState } from "@/components/ui/empty-state";
 import { worldAccent } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +50,9 @@ export function FeaturedRow({
             Ver todo {w.name} <Ico.arrow />
           </Link>
         </div>
-        {products.length > PAGE_SIZE ? (
+        {products.length === 0 ? (
+          <EmptyState message="Pronto vamos a sumar destacados de este mundo." />
+        ) : products.length > PAGE_SIZE ? (
           <FeaturedCarousel world={world} products={products} categories={categories} allSizes={allSizes} finishes={finishes} />
         ) : (
           <div className="grid grid-4">
@@ -60,7 +63,6 @@ export function FeaturedRow({
                   key={p.id}
                   product={p}
                   categoryName={cat?.name ?? ""}
-                  categoryHasDiscount={!!cat?.discount}
                   allSizes={allSizes}
                   finishes={finishes}
                 />

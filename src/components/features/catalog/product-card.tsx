@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Finish, FinishId, Product, Size } from "@/lib/api";
 import { Pill } from "@/components/ui/pill";
 import { Placeholder } from "@/components/ui/placeholder";
-import { coverImage, productImage } from "@/lib/images";
+import { coverImage } from "@/lib/images";
 import { fromPrice, priceFor, worldAccent } from "@/lib/pricing";
 import { ars } from "@/lib/utils";
 
@@ -10,7 +10,6 @@ interface ProductCardProps {
   product: Product;
   sizeId?: string;
   categoryName: string;
-  categoryHasDiscount: boolean;
   allSizes: Record<string, Size>;
   finishes: Record<FinishId, Finish>;
 }
@@ -19,7 +18,6 @@ export function ProductCard({
   product,
   sizeId,
   categoryName,
-  categoryHasDiscount,
   allSizes,
   finishes,
 }: ProductCardProps) {
@@ -28,7 +26,7 @@ export function ProductCard({
     : fromPrice(product, allSizes, finishes);
   const sizeLabel = sizeId ? allSizes[sizeId]?.label : null;
   const href = sizeId ? `/producto/${product.id}?size=${sizeId}` : `/producto/${product.id}`;
-  const media = sizeId ? productImage(product.images, sizeId, "crudo") : coverImage(product.images);
+  const media = coverImage(product.images);
 
   return (
     <Link href={href} className="group flex cursor-pointer flex-col gap-3 animate-fade-in">
@@ -37,7 +35,6 @@ export function ProductCard({
           world={product.world}
           cat={product.cat}
           label={product.name}
-          id={product.id}
           media={media}
           variant="large"
           // Sobredimensionado ~1.6x sobre el ancho real de columna: con
@@ -51,7 +48,6 @@ export function ProductCard({
         <div className="absolute top-3 right-3 z-[2] flex flex-col items-end gap-1.5">
           {product.tag && <Pill kind={worldAccent(product.world)}>{product.tag}</Pill>}
           {fp.hasDiscount && product.discount && <Pill kind="sale">{product.discount.label}</Pill>}
-          {!fp.hasDiscount && categoryHasDiscount && <Pill kind="sale">Oferta</Pill>}
         </div>
         {sizeLabel && (
           <div

@@ -5,6 +5,7 @@ export interface Store {
   whatsappDisplay: string | null;
   email: string;
   instagram: string | null;
+  minOrderTotal: number;
 }
 
 export type WorldId = "religioso" | "holistico";
@@ -23,24 +24,11 @@ export interface World {
   order: number;
 }
 
-export type CategoryMode = "catalog" | "whatsapp";
-
-export interface CategoryDiscount {
-  pct: number;
-  label: string;
-}
-
-/** world es WorldSlug (no WorldId) porque India también tiene categorías
- * mode:"whatsapp". India nunca tiene mode:"catalog", así que el código que
- * asume categorías de catálogo (ShopCatalog, getSizesForWorld, etc.) sigue
- * pudiendo tratar ese caso como WorldId con un cast puntual. */
 export interface Category {
   id: string;
   world: WorldSlug;
   name: string;
   count: number;
-  mode: CategoryMode;
-  discount?: CategoryDiscount;
   note?: string;
 }
 
@@ -91,13 +79,12 @@ export interface GalleryImage {
 }
 
 export interface ProductImage extends GalleryImage {
-  size?: string;
   finish?: FinishId;
 }
 
 export interface Product {
   id: string;
-  cat: string;
+  cat?: string;
   world: WorldId;
   name: string;
   internalCode?: string;
@@ -126,7 +113,7 @@ export interface Kit {
   blurb: string;
   items: KitItem[];
   price: number;
-  regular: number;
+  regular?: number;
   note?: string;
   tag?: string;
   images: GalleryImage[];
@@ -146,12 +133,12 @@ export interface FlashVariantGroup {
 export interface FlashDeal {
   id: string;
   name: string;
-  kicker: string;
+  kicker?: string;
   blurb: string;
   price: number;
-  regular: number;
-  stockLeft: number;
-  stockTotal: number;
+  regular?: number;
+  stockLeft?: number;
+  stockTotal?: number;
   endsAt: number;
   variantGroups: FlashVariantGroup[];
   images: GalleryImage[];
@@ -169,17 +156,22 @@ export interface PriceQuote {
   was?: number;
 }
 
-export type OrderCanal = "whatsapp" | "email" | "cualquiera";
-export type OrderTipo = "publico" | "revendedor" | "mayorista";
+export interface OrderEnvio {
+  pais?: string;
+  provincia?: string;
+  departamento?: string;
+  direccion?: string;
+  direccionExtra?: string;
+  codigoPostal?: string;
+}
 
 /** nombre, tel y email son requeridos por el backend (se validan en el form antes de enviar). */
 export interface OrderForm {
   nombre?: string;
   tel?: string;
   email?: string;
-  canal?: OrderCanal;
-  tipo?: OrderTipo;
   notas?: string;
+  envio?: OrderEnvio;
 }
 
 export interface CartLine {
@@ -187,7 +179,7 @@ export interface CartLine {
   id: string;
   name: string;
   world: WorldId | "flash";
-  cat: string;
+  cat?: string;
   /** Solo presentes para productos (type: "product"): slugs reales, no labels. */
   sizeId?: string;
   finishId?: FinishId;
@@ -207,7 +199,6 @@ export interface Order {
   count: number;
   lines: number;
   total: number;
-  canal: string;
 }
 
 export interface ProductFilters {
@@ -215,15 +206,8 @@ export interface ProductFilters {
   world?: WorldId;
 }
 
-export interface WhatsAppItemFilters {
-  cat?: string;
-  world?: WorldSlug;
-}
-
 export interface WhatsAppItem {
   id: string;
-  cat: string;
-  world: WorldSlug;
   name: string;
   blurb: string;
   price?: number | null;

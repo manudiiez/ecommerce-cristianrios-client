@@ -1,38 +1,51 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Order, OrderCanal, OrderForm, OrderTipo, Store } from "@/lib/api";
+import type { Order, OrderEnvio, OrderForm, Store } from "@/lib/api";
 import { Crumb } from "@/components/features/catalog/crumb";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Ico } from "@/components/ui/icon";
 import { useCart } from "@/hooks/use-cart";
-import { ars, cn } from "@/lib/utils";
+import { ars } from "@/lib/utils";
 import { CartLineItem } from "./cart-line-item";
 import { createOrderAction } from "./order-actions";
 import { OrderConfirmed } from "./order-confirmed";
 
 const FORM_KEY = "hanna_form";
-const optClass =
-  "relative cursor-pointer rounded border-[1.5px] border-line-strong bg-surface py-3 px-4 min-w-[86px] transition duration-150 hover:border-ink-soft";
-const optActiveClass = "border-ink bg-paper-2";
 const fieldClass = "mb-3.5 flex flex-col gap-1.5";
 const fieldLabelClass = "text-[12.5px] font-semibold tracking-[0.03em]";
 const fieldInputClass =
-  "rounded border-[1.5px] border-line-strong bg-surface py-3 px-3.5 font-[inherit] text-[14.5px] text-ink outline-none focus:border-ink";
+  "rounded border-[1.5px] border-line-strong bg-surface py-3 px-3.5 font-[inherit] text-[14.5px] max-[640px]:text-base text-ink outline-none focus:border-ink";
 
-const CANAL_OPTIONS: { value: OrderCanal; label: string }[] = [
-  { value: "whatsapp", label: "WhatsApp" },
-  { value: "email", label: "Email" },
-  { value: "cualquiera", label: "Cualquiera" },
-];
-const TIPO_OPTIONS: { value: OrderTipo; label: string }[] = [
-  { value: "publico", label: "Público" },
-  { value: "revendedor", label: "Revendedor" },
-  { value: "mayorista", label: "Mayorista" },
+const PROVINCIA_OPTIONS: { value: string; label: string }[] = [
+  { value: "buenos-aires", label: "Buenos Aires" },
+  { value: "caba", label: "Ciudad Autónoma de Buenos Aires" },
+  { value: "catamarca", label: "Catamarca" },
+  { value: "chaco", label: "Chaco" },
+  { value: "chubut", label: "Chubut" },
+  { value: "cordoba", label: "Córdoba" },
+  { value: "corrientes", label: "Corrientes" },
+  { value: "entre-rios", label: "Entre Ríos" },
+  { value: "formosa", label: "Formosa" },
+  { value: "jujuy", label: "Jujuy" },
+  { value: "la-pampa", label: "La Pampa" },
+  { value: "la-rioja", label: "La Rioja" },
+  { value: "mendoza", label: "Mendoza" },
+  { value: "misiones", label: "Misiones" },
+  { value: "neuquen", label: "Neuquén" },
+  { value: "rio-negro", label: "Río Negro" },
+  { value: "salta", label: "Salta" },
+  { value: "san-juan", label: "San Juan" },
+  { value: "san-luis", label: "San Luis" },
+  { value: "santa-cruz", label: "Santa Cruz" },
+  { value: "santa-fe", label: "Santa Fe" },
+  { value: "santiago-del-estero", label: "Santiago del Estero" },
+  { value: "tierra-del-fuego", label: "Tierra del Fuego, Antártida e Islas del Atlántico Sur" },
+  { value: "tucuman", label: "Tucumán" },
 ];
 
 function readSavedForm(): OrderForm {
-  const defaults: OrderForm = { canal: "cualquiera", tipo: "publico" };
+  const defaults: OrderForm = { envio: { pais: "argentina" } };
   try {
     return { ...defaults, ...JSON.parse(localStorage.getItem(FORM_KEY) || "{}") };
   } catch {
@@ -56,6 +69,14 @@ export function CartPageClient({ store }: { store: Store }) {
   const set = (k: keyof OrderForm, v: string) => {
     setForm((prev) => {
       const next = { ...prev, [k]: v };
+      localStorage.setItem(FORM_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const setEnvio = (k: keyof OrderEnvio, v: string) => {
+    setForm((prev) => {
+      const next = { ...prev, envio: { ...prev.envio, pais: prev.envio?.pais || "argentina", [k]: v } };
       localStorage.setItem(FORM_KEY, JSON.stringify(next));
       return next;
     });
@@ -92,22 +113,35 @@ export function CartPageClient({ store }: { store: Store }) {
     );
   }
 
+  const missingForMin = Math.max(0, store.minOrderTotal - cart.total);
+  const meetsMinOrder = store.minOrderTotal <= 0 || missingForMin === 0;
+
   const valid =
+    meetsMinOrder &&
     (form.nombre || "").trim().length > 1 &&
     (form.tel || "").trim().length > 4 &&
-    (form.email || "").trim().length > 4;
+    (form.email || "").trim().length > 4 &&
+    (form.envio?.provincia || "").trim().length > 0 &&
+    (form.envio?.departamento || "").trim().length > 1 &&
+    (form.envio?.direccion || "").trim().length > 1 &&
+    (form.envio?.codigoPostal || "").trim().length > 0;
 
   const submitOrder = async () => {
     setSubmitting(true);
     setError("");
     try {
-      const order = await createOrderAction({ items: cart.items, form });
+      const result = await createOrderAction({ items: cart.items, form });
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
       cart.clear();
-      localStorage.removeItem(FORM_KEY);
-      setConfirmed(order);
+      const { notas: _notas, ...toPersist } = form;
+      localStorage.setItem(FORM_KEY, JSON.stringify(toPersist));
+      setConfirmed(result.order);
       window.scrollTo({ top: 0, behavior: "instant" });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "No pudimos registrar el pedido. Probá de nuevo.");
+    } catch {
+      setError("No pudimos registrar el pedido. Probá de nuevo en unos minutos.");
     } finally {
       setSubmitting(false);
     }
@@ -159,10 +193,16 @@ export function CartPageClient({ store }: { store: Store }) {
             <b className="font-display text-[30px] font-semibold">{ars(cart.total)}</b>
           </div>
 
+          {!meetsMinOrder && (
+            <div className="my-4 flex gap-2.5 rounded bg-paper-2 py-3.5 px-4 text-[13px] text-flash">
+              <Ico.shield style={{ fontSize: 16, flexShrink: 0, marginTop: 1 }} /> Te faltan {ars(missingForMin)} para
+              llegar al pedido mínimo de {ars(store.minOrderTotal)}.
+            </div>
+          )}
+
           <div className="my-4 flex gap-2.5 rounded bg-paper-2 py-3.5 px-4 text-[13px] text-ink-soft">
             <Ico.shield style={{ fontSize: 16, flexShrink: 0, marginTop: 1 }} /> No se paga en la web. Registrás
-            el pedido y el equipo de Hanna te contacta para confirmar stock, precio final (mayorista si aplica)
-            y forma de pago.
+            el pedido y el equipo de Hanna te contacta para confirmar stock, precio final y forma de pago.
           </div>
 
           <div className={fieldClass}>
@@ -174,7 +214,7 @@ export function CartPageClient({ store }: { store: Store }) {
               placeholder="Nombre y apellido"
             />
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+          <div className="grid grid-cols-2 gap-3 max-[540px]:grid-cols-1">
             <div className={fieldClass}>
               <label className={fieldLabelClass}>WhatsApp *</label>
               <input
@@ -195,37 +235,67 @@ export function CartPageClient({ store }: { store: Store }) {
             </div>
           </div>
           <div className={fieldClass}>
-            <label className={fieldLabelClass}>¿Cómo preferís que te contactemos?</label>
-            <div className="flex flex-wrap gap-2">
-              {CANAL_OPTIONS.map((opt) => (
-                <div
-                  key={opt.value}
-                  className={cn(optClass, form.canal === opt.value && optActiveClass)}
-                  style={{ minWidth: 0, flex: 1, textAlign: "center", padding: "10px 8px" }}
-                  onClick={() => set("canal", opt.value)}
-                >
-                  <span className="block text-sm font-semibold" style={{ fontSize: 13 }}>
+            <label className={fieldLabelClass}>Dirección de envío · Argentina</label>
+          </div>
+          <div className={fieldClass}>
+            <label className={fieldLabelClass}>Provincia *</label>
+            <div className="relative">
+              <select
+                className={`${fieldInputClass} w-full appearance-none pr-9 cursor-pointer`}
+                value={form.envio?.provincia || ""}
+                onChange={(e) => setEnvio("provincia", e.target.value)}
+              >
+                <option value="" disabled>
+                  Elegí tu provincia
+                </option>
+                {PROVINCIA_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
                     {opt.label}
-                  </span>
-                </div>
-              ))}
+                  </option>
+                ))}
+              </select>
+              <Ico.arrow
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 rotate-90 text-ink-soft"
+                style={{ fontSize: 14 }}
+              />
             </div>
           </div>
           <div className={fieldClass}>
-            <label className={fieldLabelClass}>¿Comprás como?</label>
-            <div className="flex flex-wrap gap-2">
-              {TIPO_OPTIONS.map((opt) => (
-                <div
-                  key={opt.value}
-                  className={cn(optClass, form.tipo === opt.value && optActiveClass)}
-                  style={{ minWidth: 0, flex: 1, textAlign: "center", padding: "10px 8px" }}
-                  onClick={() => set("tipo", opt.value)}
-                >
-                  <span className="block text-sm font-semibold" style={{ fontSize: 13 }}>
-                    {opt.label}
-                  </span>
-                </div>
-              ))}
+            <label className={fieldLabelClass}>Departamento / Localidad *</label>
+            <input
+              className={fieldInputClass}
+              value={form.envio?.departamento || ""}
+              onChange={(e) => setEnvio("departamento", e.target.value)}
+              placeholder="Ej: La Matanza"
+            />
+          </div>
+          <div className={fieldClass}>
+            <label className={fieldLabelClass}>Dirección *</label>
+            <input
+              className={fieldInputClass}
+              value={form.envio?.direccion || ""}
+              onChange={(e) => setEnvio("direccion", e.target.value)}
+              placeholder="Número de la casa y nombre de la calle"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3 max-[540px]:grid-cols-1">
+            <div className={fieldClass}>
+              <label className={fieldLabelClass}>Piso/depto/barrio (opcional)</label>
+              <input
+                className={fieldInputClass}
+                value={form.envio?.direccionExtra || ""}
+                onChange={(e) => setEnvio("direccionExtra", e.target.value)}
+                placeholder="Piso 2, depto B"
+              />
+            </div>
+            <div className={fieldClass}>
+              <label className={fieldLabelClass}>Código postal *</label>
+              <input
+                className={fieldInputClass}
+                value={form.envio?.codigoPostal || ""}
+                onChange={(e) => setEnvio("codigoPostal", e.target.value)}
+                placeholder="1754"
+              />
             </div>
           </div>
           <div className={fieldClass}>
@@ -257,7 +327,9 @@ export function CartPageClient({ store }: { store: Store }) {
             <p className="text-ink-soft" style={{ fontSize: 12, textAlign: "center", marginTop: 10 }}>
               {valid
                 ? "El equipo de Hanna recibe tu pedido y te contacta para coordinar."
-                : "Completá tu nombre, WhatsApp y email para confirmar."}
+                : !meetsMinOrder
+                  ? `Sumá ${ars(missingForMin)} más para alcanzar el pedido mínimo.`
+                  : "Completá tus datos y la dirección de envío para confirmar."}
             </p>
           )}
         </aside>

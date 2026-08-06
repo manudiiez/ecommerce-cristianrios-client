@@ -1,13 +1,15 @@
 import { Countdown } from "@/components/ui/countdown";
 import { Ico } from "@/components/ui/icon";
 import { FlashCard } from "@/components/features/flash/flash-card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { pillBase, pillKindClass } from "@/components/ui/pill";
-import { api } from "@/lib/api";
+import { api, safeCall } from "@/lib/api";
 import { ars, cn } from "@/lib/utils";
 
 export default async function FlashPage() {
-  const deals = await api.flash.getAll();
+  const deals = await safeCall(() => api.flash.getAll(), [], "flash.getAll (ofertas-flash)");
   const feat = deals[0];
+  const featHasRegular = feat?.regular != null;
 
   return (
     <main className="flash-zone animate-fade-in" id="main">
@@ -44,21 +46,27 @@ export default async function FlashPage() {
                 <span style={{ color: "#fff", fontWeight: 800, fontSize: 26, fontFamily: "var(--font-display)" }}>
                   {ars(feat.price)}
                 </span>
-                <s style={{ color: "rgba(255,255,255,.7)" }}>{ars(feat.regular)}</s>
-                <span className={cn(pillBase, pillKindClass.flash)} style={{ background: "rgba(0,0,0,.3)" }}>
-                  −{Math.round((1 - feat.price / feat.regular) * 100)}%
-                </span>
+                {featHasRegular && <s style={{ color: "rgba(255,255,255,.7)" }}>{ars(feat.regular!)}</s>}
+                {featHasRegular && (
+                  <span className={cn(pillBase, pillKindClass.flash)} style={{ background: "rgba(0,0,0,.3)" }}>
+                    −{Math.round((1 - feat.price / feat.regular!) * 100)}%
+                  </span>
+                )}
               </div>
             </div>
             <Countdown endsAt={feat.endsAt} />
           </div>
         )}
 
-        <div className="relative grid grid-cols-3 gap-5 pb-[70px] max-[820px]:grid-cols-1">
-          {deals.map((f) => (
-            <FlashCard key={f.id} deal={f} />
-          ))}
-        </div>
+        {deals.length === 0 ? (
+          <EmptyState message="No hay ofertas flash activas en este momento." />
+        ) : (
+          <div className="relative grid grid-cols-3 gap-5 pb-[70px] max-[820px]:grid-cols-1">
+            {deals.map((f) => (
+              <FlashCard key={f.id} deal={f} />
+            ))}
+          </div>
+        )}
       </div>
     </main>
   );

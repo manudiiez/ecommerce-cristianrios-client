@@ -12,6 +12,9 @@ export function ActiveFilterChips({ f, categories }: { f: ShopFilter; categories
   if (activeCount === 0) return null;
 
   const chips: { label: string; clear: () => void }[] = [];
+  if (state.search.trim()) {
+    chips.push({ label: `"${state.search.trim()}"`, clear: () => set.setSearch("") });
+  }
   state.cats.forEach((c) => {
     const cc = categories.find((x) => x.id === c);
     chips.push({ label: cc ? cc.name : c, clear: () => set.toggleCat(c) });

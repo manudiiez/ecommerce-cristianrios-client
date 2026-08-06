@@ -7,12 +7,10 @@ import { Placeholder } from "@/components/ui/placeholder";
 import { coverImage } from "@/lib/images";
 
 export function KitGallery({
-  kitId,
   world,
   collageCats,
   images,
 }: {
-  kitId: string;
   world: WorldId;
   collageCats: string[];
   images: GalleryImage[];
@@ -31,8 +29,6 @@ export function KitGallery({
               world={world}
               cat={cat}
               label={i === 0 ? "Kit" : ""}
-              id={`${kitId}-${i}`}
-              kind="kit"
               offset={i}
               media={hasImages ? (images[imgIdx!]?.image ?? coverImage(images)) : undefined}
               variant="large"
