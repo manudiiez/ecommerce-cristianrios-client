@@ -46,8 +46,9 @@ export function useShopFilter(baseProducts: Product[], world: WorldId, worldSize
     preSizeFiltered.some((p) => p.availableSizes.includes(s.id)),
   );
 
-  const activeSizeIndex = availableSizes.findIndex((s) => s.id === activeSizeId);
-  const activeSize = availableSizes[activeSizeIndex] ?? availableSizes[0];
+  const rawSizeIndex = availableSizes.findIndex((s) => s.id === activeSizeId);
+  const activeSizeIndex = rawSizeIndex === -1 ? 0 : rawSizeIndex;
+  const activeSize = availableSizes[activeSizeIndex];
 
   const selectSize = (id: string) => {
     setActiveSizeId(id);
@@ -91,7 +92,7 @@ export function useShopFilter(baseProducts: Product[], world: WorldId, worldSize
   const pageProducts = filteredProducts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return {
-    state: { search, activeSizeId, cats, onlyOffers, page: safePage },
+    state: { search, activeSizeId: activeSize?.id ?? activeSizeId, cats, onlyOffers, page: safePage },
     set: {
       setSearch: changeSearch,
       selectSize,
