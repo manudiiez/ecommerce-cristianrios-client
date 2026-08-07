@@ -20,7 +20,9 @@ export function productImageIndex(images: ProductImage[] | undefined, finishId?:
   return idx >= 0 ? idx : 0;
 }
 
-export function mediaUrl(media: Media | undefined | null, variant: "thumbnail" | "large" | "original" = "thumbnail"): string | undefined {
+export type MediaVariant = "thumbnail" | "original";
+
+export function mediaUrl(media: Media | undefined | null, variant: MediaVariant = "thumbnail"): string | undefined {
   if (!media) return undefined;
   if (variant === "original") return media.url;
   return media.sizes[variant]?.url ?? media.url;

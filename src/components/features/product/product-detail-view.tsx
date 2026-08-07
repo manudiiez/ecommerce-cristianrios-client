@@ -122,7 +122,7 @@ export function ProductDetailView({
                 label={product.name}
                 tag={finishId === "pintada" ? "Pintada a mano" : "Yeso natural"}
                 media={product.images[mainIdx]?.image}
-                variant="large"
+                variant="original"
                 sizes="(max-width: 880px) 100vw, 50vw"
                 zoomable
                 style={{ ...mainSwipe.style, aspectRatio: "1", borderRadius: "var(--radius-lg)", cursor: "pointer" }}
@@ -140,6 +140,7 @@ export function ProductDetailView({
                     cat={product.cat}
                     label={product.name}
                     media={img.image}
+                    variant="original"
                     active={i === mainIdx}
                     className={cn(
                       "opacity-70 transition-opacity duration-150 hover:opacity-100",

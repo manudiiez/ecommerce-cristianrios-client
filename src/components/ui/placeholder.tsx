@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import type { Media } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
-import { mediaUrl } from "@/lib/images";
+import { mediaUrl, type MediaVariant } from "@/lib/images";
 
 type Cat = string | undefined;
 type World = "religioso" | "holistico" | "india" | "flash" | undefined;
@@ -50,7 +50,7 @@ interface PlaceholderProps {
   onPointerUp?: (e: React.PointerEvent<HTMLDivElement>) => void;
   onPointerCancel?: (e: React.PointerEvent<HTMLDivElement>) => void;
   media?: Media | null;
-  variant?: "thumbnail" | "large";
+  variant?: MediaVariant;
   sizes?: string;
   zoomable?: boolean;
 }

@@ -36,7 +36,6 @@ export function ProductCard({
           cat={product.cat}
           label={product.name}
           media={media}
-          variant="large"
           // Sobredimensionado ~1.6x sobre el ancho real de columna: con
           // object-cover en una caja 4/5 más angosta que la foto (~4/3), el
           // navegador escala por altura antes de recortar, así que necesita

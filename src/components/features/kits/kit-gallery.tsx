@@ -26,11 +26,11 @@ export function KitGallery({ world, images }: { world: WorldId; images: GalleryI
   });
 
   if (count === 0) {
-    return <Placeholder world={world} label="Kit" variant="large" style={{ aspectRatio: "1 / 1" }} />;
+    return <Placeholder world={world} label="Kit" variant="original" style={{ aspectRatio: "1 / 1" }} />;
   }
 
   const media = images[index].image;
-  const src = mediaUrl(media, "large") ?? media.url;
+  const src = mediaUrl(media, "original") ?? media.url;
 
   return (
     <>
