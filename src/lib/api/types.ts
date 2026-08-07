@@ -69,7 +69,6 @@ export interface Media {
   url: string;
   sizes: {
     thumbnail: MediaSize;
-    large: MediaSize;
   };
 }
 

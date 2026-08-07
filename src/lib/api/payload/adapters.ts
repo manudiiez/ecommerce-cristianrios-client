@@ -64,7 +64,6 @@ export interface PayloadMedia {
   url: string;
   sizes: {
     thumbnail: PayloadMediaSize;
-    large: PayloadMediaSize;
   };
 }
 
@@ -148,7 +147,6 @@ export function mapMedia(raw: PayloadMedia): Media {
     url: raw.url,
     sizes: {
       thumbnail: { url: raw.sizes.thumbnail.url, width: raw.sizes.thumbnail.width, height: raw.sizes.thumbnail.height },
-      large: { url: raw.sizes.large.url, width: raw.sizes.large.width, height: raw.sizes.large.height },
     },
   };
 }

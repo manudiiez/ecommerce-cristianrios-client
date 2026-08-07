@@ -68,7 +68,7 @@ export function FlashDetailView({ deal }: { deal: FlashDeal }) {
               tint="#3a2a22"
               label={deal.name}
               media={deal.images[mainIdx]?.image}
-              variant="large"
+              variant="original"
               zoomable
               style={{ aspectRatio: "1", borderRadius: "var(--radius-lg)", cursor: "pointer" }}
               onClick={() => setLightboxIndex(mainIdx)}
@@ -80,6 +80,7 @@ export function FlashDetailView({ deal }: { deal: FlashDeal }) {
                   tint="#3a2a22"
                   label={deal.name}
                   media={img.image}
+                  variant="original"
                   active={i === mainIdx}
                   className={cn("opacity-70 transition-opacity duration-150 hover:opacity-100", i === mainIdx && "opacity-100")}
                   style={{ aspectRatio: "1", cursor: "pointer", borderRadius: "var(--radius)" }}
