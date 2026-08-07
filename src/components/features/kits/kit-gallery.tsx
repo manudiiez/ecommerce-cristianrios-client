@@ -1,47 +1,94 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import type { GalleryImage, WorldId } from "@/lib/api";
+import { Ico } from "@/components/ui/icon";
 import { Lightbox } from "@/components/ui/lightbox";
 import { Placeholder } from "@/components/ui/placeholder";
-import { coverImage } from "@/lib/images";
+import { useSwipe } from "@/hooks/use-swipe";
+import { mediaUrl } from "@/lib/images";
+import { cn } from "@/lib/utils";
 
-export function KitGallery({
-  world,
-  collageCats,
-  images,
-}: {
-  world: WorldId;
-  collageCats: string[];
-  images: GalleryImage[];
-}) {
+const navBtnClass =
+  "absolute top-1/2 z-[2] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-ink shadow-[var(--shadow-brand)] transition duration-150 hover:bg-white";
+
+export function KitGallery({ world, images }: { world: WorldId; images: GalleryImage[] }) {
+  const [index, setIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const hasImages = images.length > 0;
+  const count = images.length;
+
+  const goToIndex = (i: number) => setIndex(((i % count) + count) % count);
+  const swipe = useSwipe({
+    onSwipeLeft: () => goToIndex(index + 1),
+    onSwipeRight: () => goToIndex(index - 1),
+    disabled: count <= 1,
+  });
+
+  if (count === 0) {
+    return <Placeholder world={world} label="Kit" variant="large" style={{ aspectRatio: "1 / 1" }} />;
+  }
+
+  const media = images[index].image;
+  const src = mediaUrl(media, "large") ?? media.url;
 
   return (
     <>
-      <div className="grid aspect-square grid-cols-2 grid-rows-2 gap-3">
-        {collageCats.map((cat, i) => {
-          const imgIdx = hasImages ? i % images.length : undefined;
-          return (
-            <Placeholder
-              key={cat}
-              world={world}
-              cat={cat}
-              label={i === 0 ? "Kit" : ""}
-              offset={i}
-              media={hasImages ? (images[imgIdx!]?.image ?? coverImage(images)) : undefined}
-              variant="large"
-              sizes="(max-width: 880px) 50vw, 25vw"
-              className={i === 0 ? "row-span-2" : undefined}
-              zoomable={hasImages}
-              style={hasImages ? { cursor: "pointer" } : undefined}
-              onClick={hasImages ? () => setLightboxIndex(imgIdx!) : undefined}
-            />
-          );
-        })}
+      <div
+        className="relative aspect-square cursor-pointer overflow-hidden rounded-lg bg-paper-2"
+        style={swipe.style}
+        {...swipe.handlers}
+        onClick={() => {
+          if (!swipe.wasDragging()) setLightboxIndex(index);
+        }}
+        role="button"
+        aria-label="Ampliar imagen"
+      >
+        <Image src={src} alt={media.alt || "Kit"} fill sizes="(max-width: 880px) 100vw, 55vw" className="object-contain" />
+        <div className="pointer-events-none absolute right-3 bottom-3 z-[2] flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm">
+          <Ico.expand style={{ fontSize: 15 }} />
+        </div>
+        {count > 1 && (
+          <>
+            <button
+              type="button"
+              className={cn(navBtnClass, "left-3")}
+              onClick={(e) => {
+                e.stopPropagation();
+                goToIndex(index - 1);
+              }}
+              aria-label="Imagen anterior"
+            >
+              <Ico.arrow style={{ fontSize: 18, transform: "rotate(180deg)" }} />
+            </button>
+            <button
+              type="button"
+              className={cn(navBtnClass, "right-3")}
+              onClick={(e) => {
+                e.stopPropagation();
+                goToIndex(index + 1);
+              }}
+              aria-label="Imagen siguiente"
+            >
+              <Ico.arrow style={{ fontSize: 18 }} />
+            </button>
+          </>
+        )}
       </div>
-      {hasImages && lightboxIndex !== null && (
+      {count > 1 && (
+        <div className="mt-3 flex justify-center gap-2">
+          {images.map((img, i) => (
+            <button
+              key={img.image.id}
+              type="button"
+              className={cn("h-[9px] w-[9px] cursor-pointer rounded-full border-0 p-0", i === index ? "bg-ink" : "bg-line")}
+              onClick={() => goToIndex(i)}
+              aria-label={`Ver imagen ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
+      {lightboxIndex !== null && (
         <Lightbox
           images={images.map((i) => i.image)}
           index={lightboxIndex}

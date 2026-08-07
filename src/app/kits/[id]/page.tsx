@@ -46,7 +46,7 @@ export default async function KitDetailPage({ params }: { params: Promise<{ id: 
       />
       <div className="wrap grid grid-cols-[1.1fr_1fr] items-center gap-11 py-[26px] max-[880px]:grid-cols-1">
         <div>
-          <KitGallery world={kit.world} collageCats={collageCats} images={kit.images} />
+          <KitGallery world={kit.world} images={kit.images} />
         </div>
         <div>
           <span className="kicker" style={{ color: kit.world === "religioso" ? "var(--color-clay-deep)" : "var(--color-rose-deep)" }}>
