@@ -31,9 +31,9 @@ export function FlashFab({ deal, onClose }: { deal: FlashDeal; onClose: () => vo
         <Ico.bolt />
       </span>
       <span className="leading-[1.2]">
-        <small className="block text-[10px] font-bold tracking-[0.12em] uppercase opacity-85">⚡ Oferta Flash</small>
+        <small className="block text-[11px] font-bold tracking-[0.12em] uppercase opacity-90">⚡ Oferta Flash</small>
         <b className="font-display text-sm font-bold">{deal.name}</b>
-        <span className="block text-[11.5px] font-bold opacity-95 [font-variant-numeric:tabular-nums]">
+        <span className="block text-[12.5px] font-bold [font-variant-numeric:tabular-nums]">
           Termina en {cd.d}d {pad(cd.h)}:{pad(cd.m)}:{pad(cd.s)}
         </span>
       </span>

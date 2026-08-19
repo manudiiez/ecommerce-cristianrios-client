@@ -74,6 +74,7 @@ export interface PayloadGalleryImage {
 
 export interface PayloadProductImage extends PayloadGalleryImage {
   finish?: { slug: string } | null;
+  size?: { slug: string } | null;
 }
 
 interface PayloadDiscount {
@@ -160,6 +161,7 @@ export function mapProductImage(raw: PayloadProductImage): ProductImage {
     image: mapMedia(raw.image),
     cover: raw.cover,
     finish: raw.finish?.slug as FinishId | undefined,
+    size: raw.size?.slug,
   };
 }
 
@@ -294,7 +296,7 @@ export interface PayloadOrderItem {
 }
 
 export interface PayloadOrder {
-  code: string;
+  id: number;
   form: OrderForm;
   items: PayloadOrderItem[];
   count: number;
@@ -303,7 +305,7 @@ export interface PayloadOrder {
 
 export function mapOrder(raw: PayloadOrder): Order {
   return {
-    code: raw.code,
+    id: raw.id,
     nombre: (raw.form.nombre ?? "").trim(),
     count: raw.count,
     lines: raw.items.length,

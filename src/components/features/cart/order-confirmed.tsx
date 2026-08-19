@@ -24,7 +24,7 @@ export function OrderConfirmed({ order, store }: { order: Order; store: Store })
             ¡Gracias, {order.nombre || "tu pedido está en camino"}!
           </h1>
           <p className="text-ink-soft" style={{ fontSize: 16, maxWidth: "46ch", margin: "0 auto" }}>
-            Registramos tu pedido <b style={{ color: "var(--color-ink)" }}>{order.code}</b>. Lo está viendo el
+            Registramos tu pedido <b style={{ color: "var(--color-ink)" }}>#{order.id}</b>. Lo está viendo el
             equipo de Hanna.
           </p>
 
@@ -77,7 +77,7 @@ export function OrderConfirmed({ order, store }: { order: Order; store: Store })
             </LinkButton>
           </div>
           <p className="text-ink-soft" style={{ fontSize: 12.5, marginTop: 22 }}>
-            ¿Algo urgente? Escribinos a {store.whatsappDisplay} o {store.email} mencionando tu código {order.code}.
+            ¿Algo urgente? Escribinos a {store.whatsappDisplay} o {store.email} mencionando tu pedido #{order.id}.
           </p>
         </div>
       </div>

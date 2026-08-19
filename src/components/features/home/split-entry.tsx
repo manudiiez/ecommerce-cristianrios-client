@@ -31,11 +31,11 @@ export function SplitEntry({ worlds, categories, store }: SplitEntryProps) {
         <Link href={`/${world.id}`} style={{ position: "absolute", inset: 0, zIndex: 2 }} aria-label={`Entrar a ${world.name}`} />
         <div className="tex"></div>
         <div className="split-inner relative mx-auto sm:ml-auto max-w-[460px]">
-          <span className="inline-block rounded-full border border-[rgba(255,255,255,.35)] py-1.5 px-3 text-[11px] font-bold tracking-[0.24em] uppercase opacity-90">
+          <span className="inline-block rounded-full border border-[rgba(255,255,255,.35)] py-1.5 px-3 text-[12px] font-bold tracking-[0.24em] uppercase">
             {world.kicker}
           </span>
           <h2 className="display mt-[18px] mb-3 text-[clamp(40px,5.2vw,74px)] leading-none">{world.name}</h2>
-          <p className="mb-[22px] max-w-[40ch] text-[15.5px] leading-[1.55] opacity-[0.94]">{world.blurb}</p>
+          <p className="mb-[22px] max-w-[40ch] text-[16px] leading-[1.55]">{world.blurb}</p>
           <div className="split-cats mb-[26px] flex flex-wrap gap-[9px]">
             {cats.map((c) => (
               <Link

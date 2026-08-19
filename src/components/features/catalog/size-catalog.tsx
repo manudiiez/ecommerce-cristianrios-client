@@ -61,8 +61,10 @@ export function SizeCatalog({
         <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-line pb-3.5">
           <div className="flex flex-wrap items-baseline gap-[14px]">
             <h3 className="font-display m-0 text-[26px] font-medium">{activeSize.label}</h3>
-            <span className="text-[13px] text-ink-soft">
-              {ars(activeSize.price)} sin pintar &nbsp;·&nbsp; {ars(activeSize.price + activeSize.paintedAdd)} pintada
+            <span className="flex flex-wrap items-baseline gap-x-1.5 text-[15px] font-semibold text-ink">
+              {ars(activeSize.price)} <span className="font-normal text-ink-soft">sin pintar</span>
+              <span className="text-ink-soft">·</span>
+              {ars(activeSize.price + activeSize.paintedAdd)} <span className="font-normal text-ink-soft">pintada</span>
             </span>
           </div>
           <span className="text-[12.5px] font-semibold whitespace-nowrap text-ink-soft">

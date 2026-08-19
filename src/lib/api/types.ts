@@ -79,6 +79,7 @@ export interface GalleryImage {
 
 export interface ProductImage extends GalleryImage {
   finish?: FinishId;
+  size?: string;
 }
 
 export interface Product {
@@ -193,7 +194,7 @@ export interface CartLine {
 }
 
 export interface Order {
-  code: string;
+  id: number;
   nombre: string;
   count: number;
   lines: number;

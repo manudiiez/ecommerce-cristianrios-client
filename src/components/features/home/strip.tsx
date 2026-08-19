@@ -8,7 +8,7 @@ const ITEMS = [
 
 function Row() {
   return (
-    <span className="inline-flex gap-12 text-[13px] font-semibold tracking-[0.08em] uppercase opacity-90">
+    <span className="inline-flex gap-12 text-sm font-semibold tracking-[0.08em] uppercase">
       {ITEMS.map((t, i) => (
         <span key={i} style={{ display: "inline-flex", gap: 48 }}>
           ✦ {t}
