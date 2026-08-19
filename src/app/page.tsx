@@ -6,7 +6,6 @@ import { KitsTeaser } from "@/components/features/home/kits-teaser";
 import { SplitEntry } from "@/components/features/home/split-entry";
 import { Strip } from "@/components/features/home/strip";
 import { WaTeaser } from "@/components/features/home/wa-teaser";
-import { EmptyState } from "@/components/ui/empty-state";
 import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 
 export default async function HomePage() {
@@ -31,15 +30,7 @@ export default async function HomePage() {
       <SplitEntry worlds={worlds} categories={categories} store={store} />
       <IndiaTeaser />
       <Strip />
-      {liveFlash.length > 0 ? (
-        <FlashCarousel deals={liveFlash} />
-      ) : (
-        <section className="section">
-          <div className="wrap">
-            <EmptyState message="No hay ofertas flash activas en este momento." />
-          </div>
-        </section>
-      )}
+      {liveFlash.length > 0 && <FlashCarousel deals={liveFlash} />}
       <FeaturedRow
         world="religioso"
         kicker="Lo más pedido"
