@@ -194,7 +194,7 @@ export interface CartLine {
 }
 
 export interface Order {
-  code: string;
+  id: number;
   nombre: string;
   count: number;
   lines: number;

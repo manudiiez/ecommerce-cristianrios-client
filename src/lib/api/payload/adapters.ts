@@ -296,7 +296,7 @@ export interface PayloadOrderItem {
 }
 
 export interface PayloadOrder {
-  code: string;
+  id: number;
   form: OrderForm;
   items: PayloadOrderItem[];
   count: number;
@@ -305,7 +305,7 @@ export interface PayloadOrder {
 
 export function mapOrder(raw: PayloadOrder): Order {
   return {
-    code: raw.code,
+    id: raw.id,
     nombre: (raw.form.nombre ?? "").trim(),
     count: raw.count,
     lines: raw.items.length,
