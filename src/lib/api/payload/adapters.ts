@@ -74,6 +74,7 @@ export interface PayloadGalleryImage {
 
 export interface PayloadProductImage extends PayloadGalleryImage {
   finish?: { slug: string } | null;
+  size?: { slug: string } | null;
 }
 
 interface PayloadDiscount {
@@ -160,6 +161,7 @@ export function mapProductImage(raw: PayloadProductImage): ProductImage {
     image: mapMedia(raw.image),
     cover: raw.cover,
     finish: raw.finish?.slug as FinishId | undefined,
+    size: raw.size?.slug,
   };
 }
 

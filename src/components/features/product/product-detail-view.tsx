@@ -12,7 +12,7 @@ import { Placeholder } from "@/components/ui/placeholder";
 import { QtyStepper } from "@/components/ui/qty-stepper";
 import { useCart } from "@/hooks/use-cart";
 import { useSwipe } from "@/hooks/use-swipe";
-import { mediaUrl, productImage, productImageIndex } from "@/lib/images";
+import { mediaUrl, productImageIndex } from "@/lib/images";
 import { discountApplies, toPriceResult, worldAccent } from "@/lib/pricing";
 import { ars, cn, waLink } from "@/lib/utils";
 
@@ -50,15 +50,23 @@ export function ProductDetailView({
   const cart = useCart();
   const [sizeId, setSizeId] = useState(initialSizeId);
   const [finishId, setFinishId] = useState<FinishId | undefined>(undefined);
+  const [sizeSelected, setSizeSelected] = useState(false);
+  const [lastChanged, setLastChanged] = useState<"finish" | "size" | undefined>(undefined);
   const [qty, setQty] = useState(1);
   const [legacyIdx, setLegacyIdx] = useState(0);
   const [manualSelection, setManualSelection] = useState<{ key: string; idx: number } | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const selectionKey = finishId ?? "";
+  const selectionKey = `${finishId ?? ""}|${sizeSelected ? sizeId : ""}`;
 
   const hasImages = product.images.length > 0;
   const mainIdx =
-    manualSelection?.key === selectionKey ? manualSelection.idx : productImageIndex(product.images, finishId);
+    manualSelection?.key === selectionKey
+      ? manualSelection.idx
+      : productImageIndex(product.images, {
+          finishId,
+          sizeId: sizeSelected ? sizeId : undefined,
+          priority: lastChanged === "size" ? "size" : "finish",
+        });
 
   const galleryCount = product.images.length;
   const goToIndex = (idx: number) => {
@@ -83,7 +91,7 @@ export function ProductDetailView({
 
   const addToCart = () => {
     if (!finishId) return;
-    const media = productImage(product.images, finishId);
+    const media = product.images[mainIdx]?.image;
     cart.add({
       key: `${product.id}|${sizeId}|${finishId}`,
       id: product.id,
@@ -120,7 +128,7 @@ export function ProductDetailView({
                 world={product.world}
                 cat={product.cat}
                 label={product.name}
-                tag={finishId === "pintada" ? "Pintada a mano" : "Yeso natural"}
+                tag={finishId === "pintada" ? "Pintada a mano" : "Sin pintar"}
                 media={product.images[mainIdx]?.image}
                 variant="original"
                 sizes="(max-width: 880px) 100vw, 50vw"
@@ -158,7 +166,7 @@ export function ProductDetailView({
                 world={product.world}
                 cat={product.cat}
                 label={product.name}
-                tag={finishId === "pintada" ? "Pintada a mano" : "Yeso natural"}
+                tag={finishId === "pintada" ? "Pintada a mano" : "Sin pintar"}
                 offset={legacyIdx}
                 style={{ ...legacySwipe.style, aspectRatio: "1", borderRadius: "var(--radius-lg)" }}
                 {...legacySwipe.handlers}
@@ -230,7 +238,10 @@ export function ProductDetailView({
                   <div
                     key={fid}
                     className={cn(optClass, "flex items-center gap-2.5", active && optActiveClass)}
-                    onClick={() => setFinishId(fid)}
+                    onClick={() => {
+                      setFinishId(fid);
+                      setLastChanged("finish");
+                    }}
                   >
                     <span className="h-[22px] w-[22px] shrink-0 rounded-full border border-[rgba(0,0,0,.15)]" style={{ background: f.swatch }}></span>
                     <span>
@@ -265,7 +276,15 @@ export function ProductDetailView({
                 const hasSizeDisc = discountApplies(product.discount, s.id, displayFinishId);
                 const active = s.id === sizeId;
                 return (
-                  <div key={s.id} className={cn(optClass, active && optActiveClass)} onClick={() => setSizeId(s.id)}>
+                  <div
+                    key={s.id}
+                    className={cn(optClass, active && optActiveClass)}
+                    onClick={() => {
+                      setSizeId(s.id);
+                      setSizeSelected(true);
+                      setLastChanged("size");
+                    }}
+                  >
                     <span className="block text-sm font-semibold">{s.label}</span>
                     <span className="text-[11.5px] text-ink-soft">{ars(pp.price)}</span>
                     {hasSizeDisc && (
