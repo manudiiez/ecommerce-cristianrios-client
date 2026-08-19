@@ -27,7 +27,7 @@ export function FiltersSidebar({ f, worldCats, worldSizes, collapsed }: FiltersS
       )}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h4 className="m-0 text-xs tracking-[0.14em] text-ink-soft uppercase">Filtros</h4>
+        <h4 className="m-0 text-[13px] font-semibold tracking-[0.14em] text-ink-soft uppercase">Filtros</h4>
         {activeCount > 0 && (
           <a className="text-ink-soft" style={{ fontSize: 12.5, cursor: "pointer" }} onClick={clearAll}>
             Limpiar ({activeCount})
@@ -46,7 +46,7 @@ export function FiltersSidebar({ f, worldCats, worldSizes, collapsed }: FiltersS
                 onChange={() => set.toggleCat(c.id)}
                 className="h-[17px] w-[17px] cursor-pointer accent-ink"
               />
-              {c.name} <span className="ml-auto text-xs text-ink-soft">{c.count}</span>
+              {c.name} <span className="ml-auto text-[13px] text-ink-soft">{c.count}</span>
             </label>
           ))}
         </div>

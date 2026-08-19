@@ -11,7 +11,7 @@ interface FooterProps {
   worlds: World[];
 }
 
-const h5Class = "mb-3.5 text-xs tracking-[0.14em] text-paper uppercase";
+const h5Class = "mb-3.5 text-[13px] font-semibold tracking-[0.14em] text-paper uppercase";
 const ulClass = "flex flex-col gap-[9px] text-sm list-none m-0 p-0";
 const linkClass = "cursor-pointer hover:text-paper";
 
@@ -26,7 +26,7 @@ export function Footer({ categories, store, worlds }: FooterProps) {
         <div>
           <b className="font-display block text-[26px] text-paper">{store.name}</b>
           {store.tagline && <span className="script text-[22px] text-rose">{store.tagline}</span>}
-          <p style={{ maxWidth: "34ch", marginTop: 14, fontSize: 14, lineHeight: 1.6 }}>
+          <p style={{ maxWidth: "34ch", marginTop: 14, fontSize: 15, lineHeight: 1.6 }}>
             Distribuidora de figuras en yeso y regalería holística. Hacé tu pedido por la web y
             coordinamos pago y envío por WhatsApp o email.
           </p>
@@ -97,9 +97,9 @@ export function Footer({ categories, store, worlds }: FooterProps) {
                 Mundo India
               </Link>
             </li>
-            <li style={{ marginTop: 8, opacity: 0.8 }}>{store.whatsappDisplay ?? store.whatsapp}</li>
-            <li style={{ opacity: 0.8 }}>{store.email}</li>
-            {store.instagram && <li style={{ opacity: 0.8 }}>{store.instagram}</li>}
+            <li style={{ marginTop: 8, opacity: 0.95 }}>{store.whatsappDisplay ?? store.whatsapp}</li>
+            <li style={{ opacity: 0.95 }}>{store.email}</li>
+            {store.instagram && <li style={{ opacity: 0.95 }}>{store.instagram}</li>}
           </ul>
         </div>
       </div>

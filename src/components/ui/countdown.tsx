@@ -22,7 +22,7 @@ export function Countdown({ endsAt }: { endsAt: number }) {
           key={lbl}
         >
           <b className="font-display block text-[32px] leading-none font-bold [font-variant-numeric:tabular-nums]">{pad(v)}</b>
-          <span className="text-[10px] tracking-[0.14em] uppercase opacity-75">{lbl}</span>
+          <span className="text-[11px] tracking-[0.14em] uppercase opacity-90">{lbl}</span>
         </div>
       ))}
     </div>
@@ -32,7 +32,7 @@ export function Countdown({ endsAt }: { endsAt: number }) {
 export function MiniCountdown({ endsAt }: { endsAt: number }) {
   const { d, h, m } = useCountdown(endsAt);
   return (
-    <span className="text-[11.5px] font-bold [font-variant-numeric:tabular-nums]" style={{ color: "var(--color-flash)" }}>
+    <span className="text-[12.5px] font-bold [font-variant-numeric:tabular-nums]" style={{ color: "var(--color-flash)" }}>
       ⏱ {d}d {pad(h)}:{pad(m)} restantes
     </span>
   );

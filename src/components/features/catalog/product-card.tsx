@@ -56,7 +56,7 @@ export function ProductCard({
               left: 8,
               background: "rgba(0,0,0,.55)",
               color: "#fff",
-              fontSize: 11.5,
+              fontSize: 12.5,
               fontWeight: 700,
               letterSpacing: ".04em",
               padding: "3px 8px",
@@ -73,7 +73,7 @@ export function ProductCard({
             <Pill kind="outline">{product.internalCode}</Pill>
           </span>
         )}
-        <span className="text-[11px] font-semibold tracking-[0.1em] text-ink-soft uppercase">{categoryName}</span>
+        <span className="text-[12px] font-bold tracking-[0.1em] text-ink-soft uppercase">{categoryName}</span>
         <span className="font-display text-lg leading-[1.15] font-medium">{product.name}</span>
         <div className="mt-0.5 flex items-baseline gap-2">
           {!sizeId && <span className="text-[11px] text-ink-soft">desde</span>}
