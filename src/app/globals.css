@@ -1,5 +1,25 @@
 @import "tailwindcss";
 
+/* Refuerzo de contraste solo en mobile: fuera de cualquier @layer para poder
+   pisar las utilities de Tailwind (texto tenue muy claro/chico en pantallas
+   angostas). Se excluyen los elementos con un font-weight explícito para no
+   bajarle el peso a algo que el componente ya puso en bold/semibold/etc. */
+@media (max-width: 640px) {
+  .text-ink-soft {
+    color: #4a4136;
+  }
+  .text-ink-soft:not(.font-thin):not(.font-extralight):not(.font-light):not(.font-normal)
+    :not(.font-medium):not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black) {
+    font-weight: 600;
+  }
+  .text-xs:not(.font-thin):not(.font-extralight):not(.font-light):not(.font-normal)
+    :not(.font-medium):not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black),
+  .text-sm:not(.font-thin):not(.font-extralight):not(.font-light):not(.font-normal)
+    :not(.font-medium):not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black) {
+    font-weight: 600;
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-body);
 }
