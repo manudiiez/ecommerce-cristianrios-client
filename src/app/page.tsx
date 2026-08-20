@@ -32,7 +32,7 @@ export default async function HomePage() {
       <FeaturedRow
         world="religioso"
         kicker="Lo más pedido"
-        title="Destacados · Religioso"
+        title="Figuras Religiosas Destacadas"
         products={featuredReligioso}
         worlds={worlds}
         categories={categories}
@@ -42,7 +42,7 @@ export default async function HomePage() {
       <FeaturedRow
         world="holistico"
         kicker="Para tu ritual"
-        title="Destacados · Holístico"
+        title="Regalería Holística Destacada"
         products={featuredHolistico}
         worlds={worlds}
         categories={categories}
@@ -53,6 +53,21 @@ export default async function HomePage() {
       <KitsTeaser kits={kits} />
       <hr className="h-px border-0 bg-line" />
       <WaTeaser worlds={worlds} items={waItems} store={store} />
+
+      <section className="section" style={{ paddingBlock: 30 }}>
+        <div className="wrap">
+          <span className="kicker">Sobre {store.name}</span>
+          <h2 className="display" style={{ fontSize: 24, margin: "6px 0 10px" }}>
+            Figuras religiosas de yeso y regalería holística
+          </h2>
+          <p className="text-ink-soft" style={{ maxWidth: "68ch", fontSize: 14.5 }}>
+            En {store.name} trabajamos figuras religiosas en yeso —vírgenes, santos, cruces y
+            ángeles— y regalería holística con budas, elefantes y hornillos, además de productos
+            importados de India. Comprá figuras de yeso por WhatsApp, sin pago online, con envíos a
+            todo el país.
+          </p>
+        </div>
+      </section>
     </main>
   );
 }

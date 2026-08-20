@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Crumb } from "@/components/features/catalog/crumb";
 import { WhatsappItemsGrid } from "@/components/features/catalog/whatsapp-items-grid";
 import { Ico } from "@/components/ui/icon";
@@ -5,6 +6,12 @@ import { LinkButton } from "@/components/ui/button";
 import { pillBase } from "@/components/ui/pill";
 import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 import { cn, waLink } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Mundo India — Regalería Holística Importada",
+  description: "Productos importados de India: regalería holística y figuras para decorar y meditar.",
+  alternates: { canonical: "/india" },
+};
 
 export default async function IndiaPage() {
   const [worlds, items, store] = await Promise.all([
