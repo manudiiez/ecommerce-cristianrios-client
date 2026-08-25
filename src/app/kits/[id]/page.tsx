@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Crumb } from "@/components/features/catalog/crumb";
@@ -7,8 +8,24 @@ import { Ico } from "@/components/ui/icon";
 import { LinkButton } from "@/components/ui/button";
 import { Placeholder } from "@/components/ui/placeholder";
 import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
-import { coverImage } from "@/lib/images";
+import { coverImage, mediaUrl } from "@/lib/images";
 import { ars, cn, waLink } from "@/lib/utils";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const kit = await safeCall(() => api.kits.getById(id), null, "kits.getById (metadata)");
+  if (!kit) return {};
+
+  const image = mediaUrl(coverImage(kit.images), "original");
+  const description = kit.blurb || `${kit.name} — kit en yeso. Consultá disponibilidad y precio por WhatsApp.`;
+  return {
+    title: kit.name,
+    description,
+    alternates: { canonical: `/kits/${id}` },
+    openGraph: { title: kit.name, description, images: image ? [image] : undefined },
+    twitter: { title: kit.name, description, images: image ? [image] : undefined },
+  };
+}
 
 export default async function KitDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -46,7 +63,7 @@ export default async function KitDetailPage({ params }: { params: Promise<{ id: 
       />
       <div className="wrap grid grid-cols-[1.1fr_1fr] items-center gap-11 py-[26px] max-[880px]:grid-cols-1">
         <div>
-          <KitGallery world={kit.world} images={kit.images} />
+          <KitGallery world={kit.world} images={kit.images} name={kit.name} />
         </div>
         <div>
           <span className="kicker" style={{ color: kit.world === "religioso" ? "var(--color-clay-deep)" : "var(--color-rose-deep)" }}>

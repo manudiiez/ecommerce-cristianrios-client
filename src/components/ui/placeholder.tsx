@@ -77,7 +77,13 @@ export function Placeholder({
   const t = tint || tintFor(world, cat);
   const classes = ["ph", className, active ? "active" : undefined].filter(Boolean).join(" ");
   const src = mediaUrl(media, variant) ?? fallbackImage(world);
-  const alt = media?.alt || label;
+  const alt =
+    media?.alt ||
+    (world === "religioso"
+      ? `${label} — figura religiosa de yeso`
+      : world === "holistico"
+        ? `${label} — figura holística de yeso`
+        : label);
   const [loadedSrcs, setLoadedSrcs] = useState<Set<string>>(() => new Set());
   const isLoading = !loadedSrcs.has(src);
   return (

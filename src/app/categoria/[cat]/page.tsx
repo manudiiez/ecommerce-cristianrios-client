@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Crumb } from "@/components/features/catalog/crumb";
@@ -5,13 +6,34 @@ import { IndiaCta } from "@/components/features/catalog/india-cta";
 import { ShopCatalog } from "@/components/features/catalog/shop-catalog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Ico } from "@/components/ui/icon";
-import { api, safeCall } from "@/lib/api";
+import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 import type { WorldId } from "@/lib/api";
 import { worldAccent } from "@/lib/pricing";
+import { WORLD_SEO_TITLE } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 const catChipClass =
   "inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong bg-surface py-[9px] px-[15px] text-[13.5px] font-semibold transition duration-150 hover:border-ink";
+
+export async function generateMetadata({ params }: { params: Promise<{ cat: string }> }): Promise<Metadata> {
+  const { cat: catId } = await params;
+  const [category, store] = await Promise.all([
+    safeCall(() => api.catalog.getCategoryById(catId), null, "catalog.getCategoryById (metadata)"),
+    safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (metadata categoria)"),
+  ]);
+  if (!category) return {};
+
+  const worldTitle = WORLD_SEO_TITLE[category.world as WorldId];
+  const title = worldTitle ? `${category.name} — ${worldTitle}` : category.name;
+  const description = `Descubrí ${category.name} en ${store.name}. Disponible en varios tamaños.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/categoria/${catId}` },
+    openGraph: { title, description },
+    twitter: { title, description },
+  };
+}
 
 export default async function CategoryPage({ params }: { params: Promise<{ cat: string }> }) {
   const { cat: catId } = await params;

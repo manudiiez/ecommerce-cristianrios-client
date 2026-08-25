@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { WorldId } from "@/lib/api";
 import { Crumb } from "@/components/features/catalog/crumb";
@@ -5,8 +6,27 @@ import { IndiaCta } from "@/components/features/catalog/india-cta";
 import { ShopCatalog } from "@/components/features/catalog/shop-catalog";
 import { api, safeCall } from "@/lib/api";
 import { worldAccent } from "@/lib/pricing";
+import { WORLD_SEO_COPY, WORLD_SEO_TITLE } from "@/lib/seo";
 
 const WORLD_IDS: WorldId[] = ["religioso", "holistico"];
+
+export async function generateMetadata({ params }: { params: Promise<{ world: string }> }): Promise<Metadata> {
+  const { world: worldParam } = await params;
+  if (!WORLD_IDS.includes(worldParam as WorldId)) return {};
+
+  const worlds = await safeCall(() => api.catalog.getWorlds(), [], "catalog.getWorlds (metadata world)");
+  const world = worlds.find((w) => w.id === worldParam);
+  if (!world) return {};
+
+  const title = WORLD_SEO_TITLE[world.id as WorldId] ?? world.name;
+  return {
+    title,
+    description: world.blurb,
+    alternates: { canonical: `/${worldParam}` },
+    openGraph: { title, description: world.blurb },
+    twitter: { title, description: world.blurb },
+  };
+}
 
 export default async function WorldPage({ params }: { params: Promise<{ world: string }> }) {
   const { world: worldParam } = await params;
@@ -37,6 +57,7 @@ export default async function WorldPage({ params }: { params: Promise<{ world: s
           </span>
           <h1 className="display">{w.name}</h1>
           <p>{w.blurb}</p>
+          {WORLD_SEO_COPY[world] && <p style={{ marginTop: 8 }}>{WORLD_SEO_COPY[world]}</p>}
         </div>
       </div>
 

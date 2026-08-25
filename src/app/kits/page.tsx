@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { Crumb } from "@/components/features/catalog/crumb";
 import { KitCard } from "@/components/features/catalog/kit-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { api, safeCall } from "@/lib/api";
+
+export const metadata: Metadata = {
+  title: "Kits y Combos de Figuras Religiosas y Holísticas",
+  description: "Kits y combos de figuras de yeso a precio especial. Ideales para revender o regalar completo.",
+  alternates: { canonical: "/kits" },
+};
 
 export default async function KitsPage() {
   const kits = await safeCall(() => api.kits.getAll(), [], "kits.getAll (kits)");

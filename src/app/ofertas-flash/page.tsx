@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Countdown } from "@/components/ui/countdown";
 import { Ico } from "@/components/ui/icon";
 import { FlashCard } from "@/components/features/flash/flash-card";
@@ -5,6 +6,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { pillBase, pillKindClass } from "@/components/ui/pill";
 import { api, safeCall } from "@/lib/api";
 import { ars, cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Ofertas Flash — Figuras de Yeso con Descuento",
+  description: "Ofertas por tiempo limitado en figuras religiosas de yeso y regalería holística.",
+  alternates: { canonical: "/ofertas-flash" },
+};
 
 export default async function FlashPage() {
   const deals = await safeCall(() => api.flash.getAll(), [], "flash.getAll (ofertas-flash)");

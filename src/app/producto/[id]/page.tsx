@@ -1,12 +1,32 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumb } from "@/components/features/catalog/crumb";
 import { ProductDetailView } from "@/components/features/product/product-detail-view";
+import { JsonLd } from "@/components/seo/json-ld";
 import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 import type { PriceQuote } from "@/lib/api";
+import { coverImage, mediaUrl } from "@/lib/images";
+import { SITE_URL } from "@/lib/seo";
 
 interface ProductPageProps {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ size?: string }>;
+}
+
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const product = await safeCall(() => api.products.getById(id), null, "products.getById (metadata)");
+  if (!product) return {};
+
+  const image = mediaUrl(coverImage(product.images), "original");
+  const description = product.blurb || `${product.name} — figuras en yeso. Consultá disponibilidad y precio por WhatsApp.`;
+  return {
+    title: product.name,
+    description,
+    alternates: { canonical: `/producto/${id}` },
+    openGraph: { title: product.name, description, images: image ? [image] : undefined },
+    twitter: { title: product.name, description, images: image ? [image] : undefined },
+  };
 }
 
 export default async function ProductPage({ params, searchParams }: ProductPageProps) {
@@ -44,9 +64,31 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
     ),
   );
   const priceMap: Record<string, PriceQuote> = Object.fromEntries(priceEntries);
+  const prices = Object.values(priceMap).map((q) => q.price);
+  const productImage = mediaUrl(coverImage(product.images), "original");
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.blurb || `${product.name} — figuras en yeso.`,
+    ...(productImage ? { image: [productImage] } : {}),
+    url: `${SITE_URL}/producto/${product.id}`,
+    ...(prices.length > 0
+      ? {
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "ARS",
+            lowPrice: Math.min(...prices),
+            highPrice: Math.max(...prices),
+            availability: "https://schema.org/InStock",
+          },
+        }
+      : {}),
+  };
 
   return (
     <main className="animate-fade-in" id="main">
+      <JsonLd data={productJsonLd} />
       <Crumb
         trail={[
           { label: "Inicio", href: "/" },
