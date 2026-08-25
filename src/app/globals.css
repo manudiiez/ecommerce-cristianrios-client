@@ -6,11 +6,19 @@
    bajarle el peso a algo que el componente ya puso en bold/semibold/etc. */
 @media (max-width: 640px) {
   .text-ink-soft {
-    color: #4a4136;
+    color: #3a3226;
   }
   .text-ink-soft:not(.font-thin):not(.font-extralight):not(.font-light):not(.font-normal)
     :not(.font-medium):not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black) {
-    font-weight: 600;
+    font-weight: 700;
+  }
+  .text-xs {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+  .text-sm {
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
   }
   .text-xs:not(.font-thin):not(.font-extralight):not(.font-light):not(.font-normal)
     :not(.font-medium):not(.font-semibold):not(.font-bold):not(.font-extrabold):not(.font-black),
