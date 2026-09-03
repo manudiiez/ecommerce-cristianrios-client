@@ -14,7 +14,8 @@ const accentBg: Record<World["accent"], string> = { clay: "bg-clay", rose: "bg-r
 function Logo({ store, onClick }: { store: Store; onClick?: () => void }) {
   return (
     <Link href="/" className="flex shrink-0 cursor-pointer items-center gap-3" onClick={onClick}>
-      <Image src="/logo-hanna.png" alt={store.name} width={46} height={46} className="h-[46px] w-[46px] object-contain" />
+      <Image src="/logo.jpeg" alt={store.name} width={46} height={46} className="h-[46px] w-[46px] object-contain" />
+      {/* <Image src="/logo-hanna.png" alt={store.name} width={46} height={46} className="h-[46px] w-[46px] object-contain" /> */}
       <div className="leading-none">
         <b className="font-display block text-[21px] font-medium tracking-display">{store.name}</b>
         {store.tagline && <span className="text-[10px] tracking-[0.26em] text-ink-soft uppercase">{store.tagline}</span>}
