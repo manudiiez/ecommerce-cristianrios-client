@@ -56,13 +56,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: store.name,
       title,
       description: SITE_DESCRIPTION,
-      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: store.name }],
+      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: store.name }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: SITE_DESCRIPTION,
-      images: ["/og-image.png"],
+      images: ["/og-image.jpg"],
     },
   };
 }
