@@ -38,8 +38,8 @@ echo "Repositorio: $REPO  (bases: ${bases[*]})$( (( DRY )) && echo '  — DRY RU
 current="$(git branch --show-current)"
 deleted=0; kept=()
 
-while read -r ref; do
-  b="${ref#origin/}"
+while read -r b; do
+  ref="origin/$b"
   [[ "$b" =~ $PERMANENT_RE || "$b" == "HEAD" ]] && continue
   if is_merged "$ref"; then
     echo "  - origin/$b"
@@ -48,7 +48,7 @@ while read -r ref; do
   else
     kept+=("origin/$b ($(git rev-list --count "${bases[0]}..$ref") commit(s) propios)")
   fi
-done < <(git for-each-ref --format='%(refname:short)' refs/remotes/origin)
+done < <(git for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin)
 
 if (( LOCAL )); then
   while read -r b; do
