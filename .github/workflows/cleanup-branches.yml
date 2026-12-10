@@ -1,0 +1,33 @@
+# Limpieza (flujo-github): al mergear un PR, borra su rama de origen en GitHub.
+# Nunca borra las ramas permanentes. Reemplaza a "Automatically delete head branches",
+# que sin protección de ramas borraría `testing` (testing → main) o `main` (back-merge).
+name: cleanup-branches
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  delete-head:
+    name: delete-head
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !contains(fromJSON('["main","master","testing","develop"]'), github.event.pull_request.head.ref)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Borrar rama mergeada
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$BRANCH" 2>/tmp/err; then
+            echo "Rama borrada: $BRANCH"
+          elif grep -q 'Reference does not exist' /tmp/err; then
+            echo "La rama $BRANCH ya no existía."
+          else
+            cat /tmp/err; exit 1
+          fi
