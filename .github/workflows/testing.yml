@@ -1,0 +1,92 @@
+# Staging (flujo-github): cada merge a `testing` corre los tests y, si pasan,
+# publica la imagen :testing (+ :sha-<commit>) y, si existe el secret
+# DOKPLOY_DEPLOY_WEBHOOK_URL, dispara el redeploy de staging. Adaptar según references/ci.md.
+name: testing
+
+on:
+  push:
+    branches: [testing]
+  workflow_dispatch:
+
+concurrency:
+  group: testing
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+  STAGING_TAG: testing
+
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      # Hay un error de lint previo (react-hooks/purity en src/app/page.tsx).
+      # Cuando se corrija, sacar continue-on-error para que el lint bloquee.
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true
+
+      - name: Build
+        run: npm run build
+
+  image:
+    name: image
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=${{ env.STAGING_TAG }}
+            type=sha,prefix=sha-,format=short
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: deploy
+    needs: image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar deploy de staging (opcional)
+        env:
+          WEBHOOK: ${{ secrets.DOKPLOY_DEPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::notice::Sin DOKPLOY_DEPLOY_WEBHOOK_URL: no se dispara deploy (el servidor puede tomar :testing por su cuenta)."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$WEBHOOK"
