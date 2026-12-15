@@ -33,13 +33,24 @@ export const productsService: ProductsService = {
     return data.docs.map(mapProduct);
   },
   async getFeatured(world, limit = 4) {
-    const docs = await payloadFind<PayloadProduct>("products", {
+    const featured = await payloadFind<PayloadProduct>("products", {
       depth: "2",
       "where[world.slug][equals]": world,
       "where[featured][equals]": "true",
       sort: "featuredOrder",
       limit: String(limit),
     });
-    return docs.map(mapProduct);
+    if (featured.length >= limit) return featured.map(mapProduct);
+
+    // Si no hay suficientes destacados, completar con productos normales del
+    // mismo mundo para que el carrusel de la home nunca quede vacío.
+    const rest = await payloadFind<PayloadProduct>("products", {
+      depth: "2",
+      "where[world.slug][equals]": world,
+      "where[featured][not_equals]": "true",
+      sort: "-createdAt",
+      limit: String(limit - featured.length),
+    }).catch(() => [] as PayloadProduct[]);
+    return [...featured, ...rest].map(mapProduct);
   },
 };
