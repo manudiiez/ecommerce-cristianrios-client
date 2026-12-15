@@ -3,7 +3,7 @@ import type { Finish, FinishId, Product, Size } from "@/lib/api";
 import { Pill } from "@/components/ui/pill";
 import { Placeholder } from "@/components/ui/placeholder";
 import { coverImage } from "@/lib/images";
-import { fromPrice, priceFor, worldAccent } from "@/lib/pricing";
+import { fromPrice, priceFor, usesOwnPrice, worldAccent } from "@/lib/pricing";
 import { ars } from "@/lib/utils";
 
 interface ProductCardProps {
@@ -21,11 +21,16 @@ export function ProductCard({
   allSizes,
   finishes,
 }: ProductCardProps) {
-  const fp = sizeId
-    ? priceFor(product, allSizes[sizeId], finishes.crudo, "crudo")
-    : fromPrice(product, allSizes, finishes);
+  // Holístico: el precio es del producto (el tamaño solo agrupa), así que se
+  // muestra el menor de sus acabados con "desde" si tiene más de uno.
+  const ownPrice = usesOwnPrice(product.world);
+  const fp =
+    sizeId && !ownPrice
+      ? priceFor(product, allSizes[sizeId], finishes.crudo, "crudo")
+      : fromPrice(product, allSizes, finishes);
+  const showFrom = ownPrice ? product.finishes.length > 1 : !sizeId;
   const sizeLabel = sizeId ? allSizes[sizeId]?.label : null;
-  const href = sizeId ? `/producto/${product.id}?size=${sizeId}` : `/producto/${product.id}`;
+  const href = sizeId && !ownPrice ? `/producto/${product.id}?size=${sizeId}` : `/producto/${product.id}`;
   const media = coverImage(product.images);
 
   return (
@@ -76,7 +81,7 @@ export function ProductCard({
         <span className="text-[12px] font-bold tracking-[0.1em] text-ink-soft uppercase">{categoryName}</span>
         <span className="font-display text-lg leading-[1.15] font-medium">{product.name}</span>
         <div className="mt-0.5 flex items-baseline gap-2">
-          {!sizeId && <span className="text-[11px] text-ink-soft">desde</span>}
+          {showFrom && <span className="text-[11px] text-ink-soft">desde</span>}
           {fp.was && <span className="text-[13px] text-ink-soft line-through">{ars(fp.was)}</span>}
           <span className="text-base font-bold">{ars(fp.price)}</span>
         </div>

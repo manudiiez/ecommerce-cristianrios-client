@@ -41,8 +41,8 @@ export interface PayloadCategory {
 export interface PayloadSize {
   slug: string;
   label: string;
-  price: number;
-  paintedPrice: number;
+  price: number | null;
+  paintedPrice: number | null;
 }
 
 export interface PayloadFinish {
@@ -95,6 +95,8 @@ export interface PayloadProduct {
   world: { slug: string };
   availableSizes: { slug: string }[];
   finishes: { slug: string }[];
+  price?: number | null;
+  paintedPrice?: number | null;
   blurb: string;
   tag?: string | null;
   discount?: PayloadDiscount | null;
@@ -134,7 +136,8 @@ export function mapCategory(raw: PayloadCategory): Category {
 }
 
 export function mapSize(raw: PayloadSize): Size {
-  return { id: raw.slug, label: raw.label, price: raw.price, paintedAdd: raw.paintedPrice - raw.price };
+  const paintedAdd = raw.price != null && raw.paintedPrice != null ? raw.paintedPrice - raw.price : 0;
+  return { id: raw.slug, label: raw.label, price: raw.price ?? null, paintedAdd };
 }
 
 export function mapFinish(raw: PayloadFinish): Finish {
@@ -185,6 +188,8 @@ export function mapProduct(raw: PayloadProduct): Product {
     internalCode: raw.internalCode ?? undefined,
     availableSizes: raw.availableSizes.map((s) => s.slug),
     finishes: raw.finishes.map((f) => f.slug as FinishId),
+    price: raw.price ?? null,
+    paintedPrice: raw.paintedPrice ?? null,
     blurb: raw.blurb,
     tag: raw.tag ?? undefined,
     discount: mapDiscount(raw.discount),

@@ -21,10 +21,12 @@ function toOrderItem(line: CartLine): PayloadOrderItem {
     qty: line.qty,
   };
   if (type === "product") {
-    if (!line.sizeId || !line.finishId) {
+    // En Holístico el servidor ignora el tamaño (cobra el precio del producto
+    // y completa sizeSlug/sizeLabel), así que ahí solo es obligatoria la terminación.
+    if (!line.finishId || (!line.sizeId && line.world !== "holistico")) {
       throw new Error(`Falta tamaño o terminación para "${line.name}" — volvé a agregarlo al pedido.`);
     }
-    base.sizeSlug = line.sizeId;
+    if (line.sizeId) base.sizeSlug = line.sizeId;
     base.finishSlug = line.finishId;
     base.sizeLabel = line.sizeLabel;
     base.finishLabel = line.finishLabel;

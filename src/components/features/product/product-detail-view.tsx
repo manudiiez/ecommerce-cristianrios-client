@@ -13,7 +13,7 @@ import { QtyStepper } from "@/components/ui/qty-stepper";
 import { useCart } from "@/hooks/use-cart";
 import { useSwipe } from "@/hooks/use-swipe";
 import { mediaUrl, productImageIndex } from "@/lib/images";
-import { discountApplies, toPriceResult, worldAccent } from "@/lib/pricing";
+import { discountApplies, toPriceResult, usesOwnPrice, worldAccent } from "@/lib/pricing";
 import { ars, cn, waLink } from "@/lib/utils";
 
 const GALLERY_VIEWS = ["Frente", "Perfil", "Detalle", "Escala"];
@@ -48,6 +48,8 @@ export function ProductDetailView({
   store,
 }: ProductDetailViewProps) {
   const cart = useCart();
+  // Holístico: precio propio del producto; el tamaño solo agrupa (sin selector).
+  const ownPrice = usesOwnPrice(product.world);
   const [sizeId, setSizeId] = useState(initialSizeId);
   const [finishId, setFinishId] = useState<FinishId | undefined>(undefined);
   const [sizeSelected, setSizeSelected] = useState(false);
@@ -259,44 +261,46 @@ export function ProductDetailView({
             </div>
           </div>
 
-          {/* TAMAÑO */}
-          <div className="my-[22px]">
-            <div className="mb-[11px] flex items-baseline justify-between">
-              <b className="text-[13px] tracking-[0.04em] uppercase">
-                <Ico.ruler style={{ verticalAlign: "-2px", marginRight: 6 }} />
-                Tamaño
-              </b>
-              <span className="text-[13px] text-ink-soft">
-                {currentSize ? currentSize.label : ""} · {ars(pr.price)}
-              </span>
+          {/* TAMAÑO (solo Religioso) */}
+          {!ownPrice && (
+            <div className="my-[22px]">
+              <div className="mb-[11px] flex items-baseline justify-between">
+                <b className="text-[13px] tracking-[0.04em] uppercase">
+                  <Ico.ruler style={{ verticalAlign: "-2px", marginRight: 6 }} />
+                  Tamaño
+                </b>
+                <span className="text-[13px] text-ink-soft">
+                  {currentSize ? currentSize.label : ""} · {ars(pr.price)}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                {productSizes.map((s) => {
+                  const pp = toPriceResult(priceMap[`${s.id}|${displayFinishId}`], product.discount?.label);
+                  const hasSizeDisc = discountApplies(product.discount, s.id, displayFinishId);
+                  const active = s.id === sizeId;
+                  return (
+                    <div
+                      key={s.id}
+                      className={cn(optClass, active && optActiveClass)}
+                      onClick={() => {
+                        setSizeId(s.id);
+                        setSizeSelected(true);
+                        setLastChanged("size");
+                      }}
+                    >
+                      <span className="block text-sm font-semibold">{s.label}</span>
+                      <span className="text-[11.5px] text-ink-soft">{ars(pp.price)}</span>
+                      {hasSizeDisc && (
+                        <span className="absolute -top-[9px] -right-2">
+                          <Pill kind="sale">{product.discount!.label}</Pill>
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2.5">
-              {productSizes.map((s) => {
-                const pp = toPriceResult(priceMap[`${s.id}|${displayFinishId}`], product.discount?.label);
-                const hasSizeDisc = discountApplies(product.discount, s.id, displayFinishId);
-                const active = s.id === sizeId;
-                return (
-                  <div
-                    key={s.id}
-                    className={cn(optClass, active && optActiveClass)}
-                    onClick={() => {
-                      setSizeId(s.id);
-                      setSizeSelected(true);
-                      setLastChanged("size");
-                    }}
-                  >
-                    <span className="block text-sm font-semibold">{s.label}</span>
-                    <span className="text-[11.5px] text-ink-soft">{ars(pp.price)}</span>
-                    {hasSizeDisc && (
-                      <span className="absolute -top-[9px] -right-2">
-                        <Pill kind="sale">{product.discount!.label}</Pill>
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          )}
 
           {/* CANTIDAD + ACCIONES */}
           <div className="my-[26px] mb-5 flex flex-wrap items-center gap-3">
@@ -308,7 +312,7 @@ export function ProductDetailView({
               variant="wa"
               href={waLink(
                 store.whatsapp,
-                `¡Hola! Me interesa: ${product.name}\nTamaño: ${currentSize ? currentSize.label : sizeId}\nTerminación: ${finishId ? finishes[finishId].label : "Sin elegir"}\nCantidad: ${qty}\nPrecio ref.: ${ars(pr.price)} c/u`,
+                `¡Hola! Me interesa: ${product.name}\n${ownPrice ? "" : `Tamaño: ${currentSize ? currentSize.label : sizeId}\n`}Terminación: ${finishId ? finishes[finishId].label : "Sin elegir"}\nCantidad: ${qty}\nPrecio ref.: ${ars(pr.price)} c/u`,
               )}
               target="_blank"
               rel="noreferrer"

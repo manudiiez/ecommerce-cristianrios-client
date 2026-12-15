@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 import type { PriceQuote } from "@/lib/api";
 import { coverImage, mediaUrl } from "@/lib/images";
+import { basePrice, usesOwnPrice } from "@/lib/pricing";
 import { SITE_URL } from "@/lib/seo";
 
 interface ProductPageProps {
@@ -48,23 +49,33 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   ]);
   const w = worlds.find((x) => x.id === product.world)!;
   const productSizes = worldSizes.filter((s) => product.availableSizes.includes(s.id));
-  const initialSizeId = size && product.availableSizes.includes(size) ? size : product.availableSizes[0];
+  // Holístico: el precio es del producto y su único tamaño solo agrupa, así
+  // que no hay selector de tamaño ni se manda sizeSlug a la cotización.
+  const ownPrice = usesOwnPrice(product.world);
+  const defaultSizeId = product.availableSizes[0] ?? "";
+  const initialSizeId = !ownPrice && size && product.availableSizes.includes(size) ? size : defaultSizeId;
+  const priceSizeIds = ownPrice ? [defaultSizeId] : productSizes.map((s) => s.id);
 
   const priceEntries = await Promise.all(
-    productSizes.flatMap((s) =>
+    priceSizeIds.flatMap((sizeId) =>
       product.finishes.map(async (finishId) => {
-        const fallback: PriceQuote = { price: s.price + (finishId === "pintada" ? s.paintedAdd : 0) };
+        const fallback: PriceQuote = { price: basePrice(product, allSizes[sizeId], finishId) ?? 0 };
         const quote = await safeCall(
-          () => api.pricing.quote({ productSlug: product.id, sizeSlug: s.id, finishSlug: finishId }),
+          () =>
+            api.pricing.quote({
+              productSlug: product.id,
+              finishSlug: finishId,
+              ...(ownPrice ? {} : { sizeSlug: sizeId }),
+            }),
           fallback,
-          `pricing.quote (${s.id}|${finishId})`,
+          `pricing.quote (${sizeId}|${finishId})`,
         );
-        return [`${s.id}|${finishId}`, quote] as const;
+        return [`${sizeId}|${finishId}`, quote] as const;
       }),
     ),
   );
   const priceMap: Record<string, PriceQuote> = Object.fromEntries(priceEntries);
-  const prices = Object.values(priceMap).map((q) => q.price);
+  const prices = Object.values(priceMap).map((q) => q.price).filter((p) => p > 0);
   const productImage = mediaUrl(coverImage(product.images), "original");
   const productJsonLd = {
     "@context": "https://schema.org",
