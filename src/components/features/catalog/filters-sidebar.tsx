@@ -22,7 +22,7 @@ export function FiltersSidebar({ f, worldCats, worldSizes, collapsed }: FiltersS
   return (
     <aside
       className={cn(
-        "flex flex-col gap-[22px] rounded-lg border border-line bg-surface p-[22px] sticky top-[90px] max-[880px]:static",
+        "flex min-w-0 flex-col gap-[22px] rounded-lg border border-line bg-surface p-[22px] sticky top-[90px] max-[880px]:static",
         collapsed && "max-[880px]:hidden",
       )}
     >
@@ -39,14 +39,15 @@ export function FiltersSidebar({ f, worldCats, worldSizes, collapsed }: FiltersS
         <div className="flex flex-col gap-[9px]">
           <span className="text-[13px] font-bold tracking-[0.02em]">Categoría</span>
           {worldCats.map((c) => (
-            <label className={foptClass} key={c.id}>
+            <label className={cn(foptClass, "items-start")} key={c.id}>
               <input
                 type="checkbox"
                 checked={state.cats.includes(c.id)}
                 onChange={() => set.toggleCat(c.id)}
-                className="h-[17px] w-[17px] cursor-pointer accent-ink"
+                className="mt-px h-[17px] w-[17px] shrink-0 cursor-pointer accent-ink"
               />
-              {c.name} <span className="ml-auto text-[13px] text-ink-soft">{c.count}</span>
+              <span className="min-w-0 flex-1 wrap-anywhere">{c.name}</span>
+              <span className="shrink-0 text-[13px] text-ink-soft">{c.count}</span>
             </label>
           ))}
         </div>
