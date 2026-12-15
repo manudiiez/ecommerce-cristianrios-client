@@ -3,7 +3,7 @@ import type { Finish, FinishId, Product, Size } from "@/lib/api";
 import { Pill } from "@/components/ui/pill";
 import { Placeholder } from "@/components/ui/placeholder";
 import { coverImage } from "@/lib/images";
-import { fromPrice, priceFor, usesOwnPrice, worldAccent } from "@/lib/pricing";
+import { fromPrice, isStoreWorld, priceFor, storeHasPriceRange, usesOwnPrice, worldAccent } from "@/lib/pricing";
 import { ars } from "@/lib/utils";
 
 interface ProductCardProps {
@@ -28,7 +28,12 @@ export function ProductCard({
     sizeId && !ownPrice
       ? priceFor(product, allSizes[sizeId], finishes.crudo, "crudo")
       : fromPrice(product, allSizes, finishes);
-  const showFrom = ownPrice ? product.finishes.length > 1 : !sizeId;
+  // Tienda: "desde" solo si sus variaciones tienen precios distintos.
+  const showFrom = isStoreWorld(product.world)
+    ? storeHasPriceRange(product)
+    : ownPrice
+      ? product.finishes.length > 1
+      : !sizeId;
   const sizeLabel = sizeId ? allSizes[sizeId]?.label : null;
   const href = sizeId && !ownPrice ? `/producto/${product.id}?size=${sizeId}` : `/producto/${product.id}`;
   const media = coverImage(product.images);

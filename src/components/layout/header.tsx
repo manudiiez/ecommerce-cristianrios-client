@@ -47,10 +47,6 @@ export function Header({ onMenu, store, worlds }: { onMenu: () => void; store: S
           <Link href="/kits" className={active(pathname?.startsWith("/kits") ?? false)}>
             Kits
           </Link>
-          <Link href="/ofertas-flash" className={cn(navLinkClass, "inline-flex items-center gap-1 text-flash font-semibold")}>
-            <Ico.bolt />
-            Ofertas Flash
-          </Link>
           <Link href="/contacto" className={active(pathname === "/contacto")}>
             Contacto
           </Link>

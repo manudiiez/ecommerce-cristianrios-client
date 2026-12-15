@@ -68,11 +68,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [worlds, categories, store, soonestFlash] = await Promise.all([
+  const [worlds, categories, store] = await Promise.all([
     safeCall(() => api.catalog.getWorlds(), [], "catalog.getWorlds (layout)"),
     safeCall(() => api.catalog.getCategories(), [], "catalog.getCategories (layout)"),
     safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (layout)"),
-    safeCall(() => api.flash.getSoonest(), null, "flash.getSoonest (layout)"),
   ]);
 
   const organizationJsonLd = {
@@ -101,7 +100,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Saltar al contenido
         </a>
         <CartProvider>
-          <SiteChrome worlds={worlds} categories={categories} store={store} soonestFlash={soonestFlash}>
+          <SiteChrome worlds={worlds} categories={categories} store={store}>
             {children}
           </SiteChrome>
         </CartProvider>

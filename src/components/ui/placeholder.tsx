@@ -8,25 +8,23 @@ import { Ico } from "@/components/ui/icon";
 import { mediaUrl, type MediaVariant } from "@/lib/images";
 
 type Cat = string | undefined;
-type World = "religioso" | "holistico" | "india" | "flash" | undefined;
+type World = "religioso" | "holistico" | "india" | "tienda" | undefined;
 
 const WORLD_TINT: Record<string, Record<string, string>> = {
   religioso: { jesus: "#e7dcc8", virgen: "#e3dbc9", santos: "#ecdfca", angeles: "#eae0cd", pesebres: "#e6dac3", _: "#e7dcc7" },
   holistico: { budas: "#ece0d3", elefantes: "#efd9dd", fuentes: "#dde6df", hornillos: "#efe2d2", mandalas: "#ecdde2", _: "#ecdfd6" },
   india: { _: "#efe0cc" },
+  tienda: { _: "#efe0cc" },
 };
 
-/** No hay foto propia para Mundo India todavía: reusa el fallback holístico. */
-const FALLBACK_IMAGE: Record<"religioso" | "holistico" | "india" | "flash", string> = {
+/** No hay foto propia para Mundo India ni la Tienda todavía: reusan el fallback holístico. */
+const FALLBACK_IMAGE: Record<"religioso" | "holistico", string> = {
   religioso: "/products/figura-religiosa.png",
   holistico: "/products/figura-holistica.png",
-  india: "/products/figura-holistica.png",
-  flash: "/products/oferta-flash.jpg",
 };
 
 function fallbackImage(world: World) {
-  if (world === "religioso" || world === "holistico" || world === "india") return FALLBACK_IMAGE[world];
-  return FALLBACK_IMAGE.flash;
+  return world === "religioso" ? FALLBACK_IMAGE.religioso : FALLBACK_IMAGE.holistico;
 }
 
 function tintFor(world: World, cat: Cat) {

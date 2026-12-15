@@ -4,6 +4,14 @@ import type { CartLine } from "@/lib/api";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 const CART_KEY = "hanna_cart_v1";
+const LEGACY_FLASH_NOTICE = "Quitamos del pedido las ofertas flash: ya no están disponibles. Buscalas en la Tienda.";
+
+/** Las Ofertas flash se reemplazaron por la Tienda y el panel rechaza sus
+ * líneas: los carritos viejos guardados en localStorage se limpian al cargar. */
+function isLegacyFlashLine(line: unknown): boolean {
+  const l = line as { isFlash?: unknown; world?: unknown; cat?: unknown };
+  return l.isFlash === true || l.world === "flash" || l.cat === "flash";
+}
 
 interface CartContextValue {
   items: CartLine[];
@@ -35,7 +43,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const kickoff = setTimeout(() => {
       try {
         const raw = localStorage.getItem(CART_KEY);
-        if (raw) setItems(JSON.parse(raw));
+        if (raw) {
+          const stored = JSON.parse(raw) as unknown[];
+          const valid = stored.filter((l) => !isLegacyFlashLine(l)) as CartLine[];
+          setItems(valid);
+          if (valid.length < stored.length) {
+            setToastMsg(LEGACY_FLASH_NOTICE);
+            toastTimer.current = setTimeout(() => setToastMsg(""), 6000);
+          }
+        }
       } catch {
         // localStorage no disponible / dato corrupto — arrancamos con carrito vacío
       }

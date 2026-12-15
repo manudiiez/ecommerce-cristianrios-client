@@ -1,5 +1,4 @@
 import { catalogService } from "./services/catalog.service";
-import { flashService } from "./services/flash.service";
 import { kitsService } from "./services/kits.service";
 import { ordersService } from "./services/orders.service";
 import { pricingService } from "./services/pricing.service";
@@ -12,7 +11,6 @@ export const api = {
   catalog: catalogService,
   products: productsService,
   kits: kitsService,
-  flash: flashService,
   orders: ordersService,
   pricing: pricingService,
 };

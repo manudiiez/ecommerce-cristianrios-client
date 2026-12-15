@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Crumb } from "@/components/features/catalog/crumb";
 import { IndiaCta } from "@/components/features/catalog/india-cta";
+import { StoreCatalog } from "@/components/features/tienda/store-catalog";
 import { ShopCatalog } from "@/components/features/catalog/shop-catalog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Ico } from "@/components/ui/icon";
 import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 import type { WorldId } from "@/lib/api";
-import { usesOwnPrice, worldAccent } from "@/lib/pricing";
+import { isStoreWorld, usesOwnPrice, worldAccent } from "@/lib/pricing";
 import { WORLD_SEO_TITLE } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -53,6 +54,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
   ]);
   const siblings = categories.filter((x) => x.world === category.world);
   const accent = worldAccent(catalogWorld);
+  const isStore = isStoreWorld(catalogWorld);
 
   return (
     <main className="animate-fade-in" id="main">
@@ -66,14 +68,16 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
 
       <div className={"world-band " + category.world}>
         <div className="mx-auto max-w-[1240px] px-7 max-[640px]:px-[18px] cat-banner">
-          <span className="kicker" style={{ color: accent === "clay" ? "var(--clay-deep)" : "var(--rose-deep)" }}>
+          <span className="kicker" style={{ color: isStore ? "var(--color-spice-deep)" : accent === "clay" ? "var(--clay-deep)" : "var(--rose-deep)" }}>
             {w.name}
           </span>
           <h1 className="display">{category.name}</h1>
-          <p>
-            Disponible en varios tamaños.
-            {!usesOwnPrice(catalogWorld) && " Precio igual para todas las figuras del mismo tamaño."}
-          </p>
+          {!isStore && (
+            <p>
+              Disponible en varios tamaños.
+              {!usesOwnPrice(catalogWorld) && " Precio igual para todas las figuras del mismo tamaño."}
+            </p>
+          )}
         </div>
       </div>
 
@@ -98,26 +102,38 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
       </div>
 
       <div className="mx-auto max-w-[1240px] px-7 max-[640px]:px-[18px] section" style={{ paddingTop: 26 }}>
-        <div style={{ marginBottom: 14 }}>
-          <IndiaCta />
-        </div>
-        <div className="sec-head" style={{ marginBottom: 16, alignItems: "center" }}>
-          <p className="text-ink-soft" style={{ fontSize: 13, margin: 0, display: "inline-flex", gap: 7, alignItems: "center" }}>
-            <Ico.ruler style={{ fontSize: 15 }} /> Organizado por tamaño
-          </p>
-        </div>
-
-        {products.length > 0 ? (
-          <ShopCatalog
+        {isStore ? (
+          <StoreCatalog
             products={products}
-            world={catalogWorld}
-            worldSizes={worldSizes}
+            categories={categories.filter((c) => c.world === "tienda")}
             allSizes={allSizes}
             finishes={finishes}
-            categories={categories}
+            showCategoryFilter={false}
           />
         ) : (
-          <EmptyState message="Pronto cargamos productos en esta categoría." />
+          <>
+            <div style={{ marginBottom: 14 }}>
+              <IndiaCta />
+            </div>
+            <div className="sec-head" style={{ marginBottom: 16, alignItems: "center" }}>
+              <p className="text-ink-soft" style={{ fontSize: 13, margin: 0, display: "inline-flex", gap: 7, alignItems: "center" }}>
+                <Ico.ruler style={{ fontSize: 15 }} /> Organizado por tamaño
+              </p>
+            </div>
+
+            {products.length > 0 ? (
+              <ShopCatalog
+                products={products}
+                world={catalogWorld}
+                worldSizes={worldSizes}
+                allSizes={allSizes}
+                finishes={finishes}
+                categories={categories}
+              />
+            ) : (
+              <EmptyState message="Pronto cargamos productos en esta categoría." />
+            )}
+          </>
         )}
       </div>
     </main>

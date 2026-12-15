@@ -2,7 +2,6 @@ import type {
   Category,
   Finish,
   FinishId,
-  FlashDeal,
   GalleryImage,
   Kit,
   KitItem,
@@ -97,6 +96,8 @@ export interface PayloadProduct {
   finishes: { slug: string }[];
   price?: number | null;
   paintedPrice?: number | null;
+  variantGroup?: string | null;
+  variants?: { id: string; label: string; price?: number | null }[] | null;
   blurb: string;
   tag?: string | null;
   discount?: PayloadDiscount | null;
@@ -190,6 +191,8 @@ export function mapProduct(raw: PayloadProduct): Product {
     finishes: raw.finishes.map((f) => f.slug as FinishId),
     price: raw.price ?? null,
     paintedPrice: raw.paintedPrice ?? null,
+    variantGroup: raw.variantGroup?.trim() || null,
+    variants: raw.variants?.map((v) => ({ id: v.id, label: v.label, price: v.price ?? null })) ?? [],
     blurb: raw.blurb,
     tag: raw.tag ?? undefined,
     discount: mapDiscount(raw.discount),
@@ -289,11 +292,12 @@ export function mapKit(raw: PayloadKit): Kit {
 }
 
 export interface PayloadOrderItem {
-  type: "product" | "kit" | "flash";
+  type: "product" | "kit";
   refId: string;
   name: string;
   sizeSlug?: string | null;
   finishSlug?: string | null;
+  variantId?: string | null;
   sizeLabel?: string | null;
   finishLabel?: string | null;
   unitPrice: number;
@@ -315,50 +319,5 @@ export function mapOrder(raw: PayloadOrder): Order {
     count: raw.count,
     lines: raw.items.length,
     total: raw.total,
-  };
-}
-
-interface PayloadFlashVariantValue {
-  slug: string;
-  label: string;
-}
-
-interface PayloadFlashVariantGroup {
-  slug: string;
-  name: string;
-  values: PayloadFlashVariantValue[];
-}
-
-export interface PayloadFlashDeal {
-  slug: string;
-  name: string;
-  kicker?: string | null;
-  blurb: string;
-  price: number;
-  regular?: number | null;
-  stockLeft?: number | null;
-  stockTotal?: number | null;
-  endsAt: number;
-  variantGroups: PayloadFlashVariantGroup[];
-  images?: PayloadGalleryImage[] | null;
-}
-
-export function mapFlashDeal(raw: PayloadFlashDeal): FlashDeal {
-  return {
-    id: raw.slug,
-    name: raw.name,
-    kicker: raw.kicker ?? undefined,
-    blurb: raw.blurb,
-    price: raw.price,
-    regular: raw.regular ?? undefined,
-    stockLeft: raw.stockLeft ?? undefined,
-    stockTotal: raw.stockTotal ?? undefined,
-    endsAt: raw.endsAt,
-    variantGroups: raw.variantGroups.map((g) => ({
-      id: g.slug,
-      name: g.name,
-      values: g.values.map((v) => ({ id: v.slug, label: v.label })),
-    })),
-    images: raw.images?.map(mapGalleryImage) ?? [],
   };
 }
