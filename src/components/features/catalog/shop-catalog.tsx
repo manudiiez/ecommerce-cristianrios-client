@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Category, Finish, FinishId, Product, Size, WorldId } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
+import { usesOwnPrice } from "@/lib/pricing";
 import { ActiveFilterChips } from "./active-filter-chips";
 import { FiltersSidebar } from "./filters-sidebar";
 import { SearchBar } from "./search-bar";
@@ -30,6 +31,7 @@ export function ShopCatalog({
 }: ShopCatalogProps) {
   const f = useShopFilter(products, world, worldSizes);
   const [showFilters, setShowFilters] = useState(false);
+  const ownPrice = usesOwnPrice(world);
 
   return (
     <>
@@ -37,8 +39,8 @@ export function ShopCatalog({
 
       <div className="sec-head" style={{ marginBottom: 16, alignItems: "center" }}>
         <p className="text-ink-soft" style={{ fontSize: 13, margin: 0, display: "inline-flex", gap: 7, alignItems: "center" }}>
-          <Ico.ruler style={{ fontSize: 15 }} /> Catálogo organizado por tamaño · Precio igual para todas las
-          figuras del mismo tamaño
+          <Ico.ruler style={{ fontSize: 15 }} /> Catálogo organizado por tamaño
+          {!ownPrice && " · Precio igual para todas las figuras del mismo tamaño"}
         </p>
         <button
           className="hidden cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-line-strong bg-surface py-[10px] px-4 text-sm font-semibold max-[880px]:inline-flex"
@@ -57,6 +59,7 @@ export function ShopCatalog({
             products={f.filteredProducts}
             totalCount={f.totalCount}
             activeSize={f.activeSize}
+            showSizePrice={!ownPrice}
             categories={categories}
             allSizes={allSizes}
             finishes={finishes}

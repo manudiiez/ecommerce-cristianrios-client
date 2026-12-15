@@ -32,10 +32,12 @@ export interface Category {
   note?: string;
 }
 
+/** En Holístico el tamaño solo agrupa y ordena: su precio puede venir null y
+ * no se usa para mostrar precio (ver Product.price / Product.paintedPrice). */
 export interface Size {
   id: string;
   label: string;
-  price: number;
+  price: number | null;
   paintedAdd: number;
 }
 
@@ -90,6 +92,10 @@ export interface Product {
   internalCode?: string;
   availableSizes: string[];
   finishes: FinishId[];
+  /** Precio propio (solo Holístico): sin pintar y pintada. null = no se vende
+   * con ese acabado. En Religioso vienen siempre null (el precio sale del tamaño). */
+  price: number | null;
+  paintedPrice: number | null;
   blurb: string;
   tag?: string;
   discount?: ProductDiscount;

@@ -3,7 +3,8 @@ import type { PriceQuote } from "../types";
 
 export interface PricingQuoteInput {
   productSlug: string;
-  sizeSlug: string;
+  /** Obligatorio en Religioso; en Holístico se omite (el servidor lo ignora). */
+  sizeSlug?: string;
   finishSlug: string;
 }
 

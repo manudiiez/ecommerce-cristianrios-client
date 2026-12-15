@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Ico } from "@/components/ui/icon";
 import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 import type { WorldId } from "@/lib/api";
-import { worldAccent } from "@/lib/pricing";
+import { usesOwnPrice, worldAccent } from "@/lib/pricing";
 import { WORLD_SEO_TITLE } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -70,7 +70,10 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
             {w.name}
           </span>
           <h1 className="display">{category.name}</h1>
-          <p>Disponible en varios tamaños. Precio igual para todas las figuras del mismo tamaño.</p>
+          <p>
+            Disponible en varios tamaños.
+            {!usesOwnPrice(catalogWorld) && " Precio igual para todas las figuras del mismo tamaño."}
+          </p>
         </div>
       </div>
 
