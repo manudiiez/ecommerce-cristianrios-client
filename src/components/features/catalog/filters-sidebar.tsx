@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import type { CatalogFilterControls } from "./use-shop-filter";
 
 const fchipClass =
-  "cursor-pointer rounded-full border-[1.5px] border-line-strong bg-surface py-[7px] px-[13px] text-[13px] font-semibold text-ink transition duration-150 hover:border-ink-soft";
+  "max-w-full cursor-pointer text-left wrap-anywhere rounded-2xl border-[1.5px] border-line-strong bg-surface py-[7px] px-[13px] text-[13px] font-semibold text-ink transition duration-150 hover:border-ink-soft";
 const foptClass = "flex cursor-pointer items-center gap-2.5 text-sm text-ink";
 
 interface FiltersSidebarProps {
@@ -57,14 +57,15 @@ export function FiltersSidebar({ f, worldCats, worldSizes, collapsed }: FiltersS
       {worldSizes.length > 0 && set.selectSize && (
       <div className="flex flex-col gap-[9px]">
         <span className="text-[13px] font-bold tracking-[0.02em]">Tamaño</span>
-        <div className="flex flex-wrap gap-[7px]">
+        <div className="flex min-w-0 flex-wrap gap-[7px]">
           {worldSizes.map((s) => (
             <button
               key={s.id}
               className={cn(fchipClass, state.activeSizeId === s.id && "border-ink bg-ink text-paper")}
               onClick={() => set.selectSize?.(s.id)}
             >
-              {s.label}
+              {/* Permite cortar después de cada coma ("SOÑADORAS,CARRUSEL,JOYERO"). */}
+              {s.label.replace(/,(?=\S)/g, ",\u200B")}
             </button>
           ))}
         </div>
