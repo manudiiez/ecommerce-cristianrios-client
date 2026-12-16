@@ -2,12 +2,12 @@
 
 import type { Category } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import type { ShopFilter } from "./use-shop-filter";
+import type { CatalogFilterControls } from "./use-shop-filter";
 
 const afPillClass =
   "inline-flex cursor-pointer items-center gap-[7px] rounded-full border border-line bg-paper-2 py-1.5 px-3 text-[12.5px] font-semibold hover:border-ink";
 
-export function ActiveFilterChips({ f, categories }: { f: ShopFilter; categories: Category[] }) {
+export function ActiveFilterChips({ f, categories }: { f: CatalogFilterControls; categories: Category[] }) {
   const { state, set, clearAll, activeCount } = f;
   if (activeCount === 0) return null;
 

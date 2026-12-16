@@ -105,10 +105,9 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
         {isStore ? (
           <StoreCatalog
             products={products}
-            categories={categories.filter((c) => c.world === "tienda")}
+            categories={categories}
             allSizes={allSizes}
             finishes={finishes}
-            showCategoryFilter={false}
           />
         ) : (
           <>

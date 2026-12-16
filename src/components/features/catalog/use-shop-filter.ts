@@ -115,3 +115,16 @@ export function useShopFilter(baseProducts: Product[], world: WorldId, worldSize
 }
 
 export type ShopFilter = ReturnType<typeof useShopFilter>;
+
+/** Lo mínimo que necesitan el sidebar y los chips de filtros activos. */
+export interface CatalogFilterControls {
+  state: { search: string; cats: string[]; onlyOffers: boolean; activeSizeId?: string };
+  set: {
+    setSearch: (v: string) => void;
+    toggleCat: (v: string) => void;
+    setOnlyOffers: (v: boolean) => void;
+    selectSize?: (id: string) => void;
+  };
+  clearAll: () => void;
+  activeCount: number;
+}

@@ -2,102 +2,75 @@
 
 import { useState } from "react";
 import type { Category, Finish, FinishId, Product, Size } from "@/lib/api";
+import { ActiveFilterChips } from "@/components/features/catalog/active-filter-chips";
+import { FiltersSidebar } from "@/components/features/catalog/filters-sidebar";
 import { ProductCard } from "@/components/features/catalog/product-card";
 import { SearchBar } from "@/components/features/catalog/search-bar";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { cn } from "@/lib/utils";
-
-const PAGE_SIZE = 24;
-
-const chipClass =
-  "inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong bg-surface py-[9px] px-[15px] text-[13.5px] font-semibold transition duration-150 hover:border-ink";
-const chipActiveClass = "border-ink bg-ink text-paper";
-
-const DIACRITICS_RE = new RegExp(`[${String.fromCharCode(0x300)}-${String.fromCharCode(0x36f)}]`, "g");
-
-function normalize(s: string) {
-  return s.normalize("NFD").replace(DIACRITICS_RE, "").toLowerCase().trim();
-}
+import { Ico } from "@/components/ui/icon";
+import { Pagination } from "@/components/ui/pagination";
+import { useStoreFilter } from "./use-store-filter";
 
 interface StoreCatalogProps {
   products: Product[];
-  /** Categorías de la Tienda. Si no hay, no se muestra el filtro. */
+  /** Todas las categorías (para el nombre en cada tarjeta). */
   categories: Category[];
+  /** Categorías de la Tienda para el filtro. Vacío dentro de una categoría. */
+  storeCats?: Category[];
   allSizes: Record<string, Size>;
   finishes: Record<FinishId, Finish>;
-  /** false dentro de una categoría, donde ya está filtrado. */
-  showCategoryFilter?: boolean;
 }
 
-/** Listado de la Tienda: sin tamaños; búsqueda y filtro por categoría. */
-export function StoreCatalog({ products, categories, allSizes, finishes, showCategoryFilter = true }: StoreCatalogProps) {
-  const [search, setSearch] = useState("");
-  const [cat, setCat] = useState<string | null>(null);
-  const [visible, setVisible] = useState(PAGE_SIZE);
+/** Listado de la Tienda: mismo esquema que los otros mundos, sin tamaños. */
+export function StoreCatalog({ products, categories, storeCats = [], allSizes, finishes }: StoreCatalogProps) {
+  const f = useStoreFilter(products);
+  const [showFilters, setShowFilters] = useState(false);
+  // Solo categorías que tienen productos: si la clienta no cargó ninguna, no hay sección.
+  const usedCats = storeCats.filter((c) => products.some((p) => p.cat === c.id));
 
-  const usedCats = showCategoryFilter ? categories.filter((c) => products.some((p) => p.cat === c.id)) : [];
-  const q = normalize(search);
-  const filtered = products.filter((p) => {
-    if (cat && p.cat !== cat) return false;
-    return !q || normalize(`${p.name} ${p.internalCode ?? ""}`).includes(q);
-  });
-
-  const changeSearch = (v: string) => {
-    setSearch(v);
-    setVisible(PAGE_SIZE);
-  };
-  const changeCat = (id: string | null) => {
-    setCat(id);
-    setVisible(PAGE_SIZE);
-  };
+  if (products.length === 0) return <EmptyState message="Pronto vamos a sumar productos a la Tienda." />;
 
   return (
     <>
-      <SearchBar value={search} onChange={changeSearch} />
+      <SearchBar value={f.state.search} onChange={f.set.setSearch} />
 
-      {usedCats.length > 0 && (
-        <div className="mb-6 flex flex-wrap gap-[10px]">
-          <button type="button" className={cn(chipClass, !cat && chipActiveClass)} onClick={() => changeCat(null)}>
-            Todo
-          </button>
-          {usedCats.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className={cn(chipClass, cat === c.id && chipActiveClass)}
-              onClick={() => changeCat(cat === c.id ? null : c.id)}
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="sec-head" style={{ marginBottom: 16, alignItems: "center" }}>
+        <p className="text-ink-soft" style={{ fontSize: 13, margin: 0 }}>
+          {f.totalCount} {f.totalCount === 1 ? "producto" : "productos"}
+        </p>
+        <button
+          className="hidden cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-line-strong bg-surface py-[10px] px-4 text-sm font-semibold max-[880px]:inline-flex"
+          onClick={() => setShowFilters((s) => !s)}
+        >
+          <Ico.box style={{ fontSize: 16 }} /> Filtros {f.activeCount > 0 ? `(${f.activeCount})` : ""}
+        </button>
+      </div>
 
-      {filtered.length === 0 ? (
-        <EmptyState message={products.length === 0 ? "Pronto vamos a sumar productos a la Tienda." : "Ningún producto coincide con la búsqueda."} />
-      ) : (
-        <>
-          <div className="grid grid-4">
-            {filtered.slice(0, visible).map((p) => (
-              <ProductCard
-                key={p.id}
-                product={p}
-                categoryName={categories.find((c) => c.id === p.cat)?.name ?? ""}
-                allSizes={allSizes}
-                finishes={finishes}
-              />
-            ))}
-          </div>
-          {filtered.length > visible && (
-            <div className="mt-8 flex justify-center">
-              <Button variant="ghost" size="sm" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
-                Ver más productos
-              </Button>
+      <ActiveFilterChips f={f} categories={categories} />
+
+      <div className="grid grid-cols-[248px_1fr] items-start gap-9 max-[880px]:grid-cols-1 max-[880px]:gap-[18px]">
+        <FiltersSidebar f={f} worldCats={usedCats} worldSizes={[]} world="tienda" collapsed={!showFilters} />
+        <div>
+          {f.totalCount === 0 ? (
+            <EmptyState message="Ningún producto coincide con los filtros." />
+          ) : (
+            <div className="grid grid-4">
+              {f.pageProducts.map((p) => (
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  categoryName={categories.find((c) => c.id === p.cat)?.name ?? ""}
+                  allSizes={allSizes}
+                  finishes={finishes}
+                />
+              ))}
             </div>
           )}
-        </>
-      )}
+          <div className="mt-8 flex justify-center">
+            <Pagination page={f.page} totalPages={f.totalPages} onPageChange={f.setPage} />
+          </div>
+        </div>
+      </div>
     </>
   );
 }

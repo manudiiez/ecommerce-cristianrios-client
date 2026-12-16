@@ -37,7 +37,8 @@ export default async function TiendaPage() {
       <div className="mx-auto max-w-[1240px] px-7 max-[640px]:px-[18px] section" style={{ paddingTop: 28 }}>
         <StoreCatalog
           products={products}
-          categories={categories.filter((c) => c.world === "tienda")}
+          categories={categories}
+          storeCats={categories.filter((c) => c.world === "tienda")}
           allSizes={allSizes}
           finishes={finishes}
         />
