@@ -3,12 +3,11 @@ import { api, safeCall } from "@/lib/api";
 import { SITE_URL } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [worlds, categories, products, kits, deals] = await Promise.all([
+  const [worlds, categories, products, kits] = await Promise.all([
     safeCall(() => api.catalog.getWorlds(), [], "catalog.getWorlds (sitemap)"),
     safeCall(() => api.catalog.getCategories(), [], "catalog.getCategories (sitemap)"),
     safeCall(() => api.products.getAll(), [], "products.getAll (sitemap)"),
     safeCall(() => api.kits.getAll(), [], "kits.getAll (sitemap)"),
-    safeCall(() => api.flash.getAll(), [], "flash.getAll (sitemap)"),
   ]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -16,7 +15,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/india`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/contacto`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_URL}/kits`, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${SITE_URL}/ofertas-flash`, changeFrequency: "daily", priority: 0.8 },
   ];
 
   const worldRoutes: MetadataRoute.Sitemap = worlds
@@ -41,11 +39,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  const dealRoutes: MetadataRoute.Sitemap = deals.map((d) => ({
-    url: `${SITE_URL}/ofertas-flash/${d.id}`,
-    changeFrequency: "daily",
-    priority: 0.7,
-  }));
-
-  return [...staticRoutes, ...worldRoutes, ...categoryRoutes, ...productRoutes, ...kitRoutes, ...dealRoutes];
+  return [...staticRoutes, ...worldRoutes, ...categoryRoutes, ...productRoutes, ...kitRoutes];
 }

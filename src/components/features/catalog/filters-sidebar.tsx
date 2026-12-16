@@ -2,15 +2,16 @@
 
 import type { Category, Size, WorldId } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import type { ShopFilter } from "./use-shop-filter";
+import type { CatalogFilterControls } from "./use-shop-filter";
 
 const fchipClass =
   "cursor-pointer rounded-full border-[1.5px] border-line-strong bg-surface py-[7px] px-[13px] text-[13px] font-semibold text-ink transition duration-150 hover:border-ink-soft";
 const foptClass = "flex cursor-pointer items-center gap-2.5 text-sm text-ink";
 
 interface FiltersSidebarProps {
-  f: ShopFilter;
+  f: CatalogFilterControls;
   worldCats?: Category[];
+  /** Vacío en la Tienda: no se muestra la sección Tamaño. */
   worldSizes: Size[];
   world: WorldId;
   collapsed: boolean;
@@ -53,6 +54,7 @@ export function FiltersSidebar({ f, worldCats, worldSizes, collapsed }: FiltersS
         </div>
       )}
 
+      {worldSizes.length > 0 && set.selectSize && (
       <div className="flex flex-col gap-[9px]">
         <span className="text-[13px] font-bold tracking-[0.02em]">Tamaño</span>
         <div className="flex flex-wrap gap-[7px]">
@@ -60,13 +62,14 @@ export function FiltersSidebar({ f, worldCats, worldSizes, collapsed }: FiltersS
             <button
               key={s.id}
               className={cn(fchipClass, state.activeSizeId === s.id && "border-ink bg-ink text-paper")}
-              onClick={() => set.selectSize(s.id)}
+              onClick={() => set.selectSize?.(s.id)}
             >
               {s.label}
             </button>
           ))}
         </div>
       </div>
+      )}
 
       <div className="flex flex-col gap-[9px]">
         <span className="text-[13px] font-bold tracking-[0.02em]">Ofertas</span>

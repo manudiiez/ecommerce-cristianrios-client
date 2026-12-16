@@ -75,7 +75,7 @@ export function Footer({ categories, store, worlds }: FooterProps) {
           </ul>
         </div>
         <div>
-          <h5 className={h5Class}>La tienda</h5>
+          <h5 className={h5Class}>Comprar</h5>
           <ul className={ulClass}>
             <li>
               <Link href="/kits" className={linkClass}>
@@ -83,8 +83,8 @@ export function Footer({ categories, store, worlds }: FooterProps) {
               </Link>
             </li>
             <li>
-              <Link href="/ofertas-flash" className={linkClass}>
-                Ofertas Flash
+              <Link href="/tienda" className={linkClass}>
+                Tienda
               </Link>
             </li>
             <li>

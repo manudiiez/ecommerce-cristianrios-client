@@ -4,9 +4,9 @@ import { Crumb } from "@/components/features/catalog/crumb";
 import { ProductDetailView } from "@/components/features/product/product-detail-view";
 import { JsonLd } from "@/components/seo/json-ld";
 import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
-import type { PriceQuote } from "@/lib/api";
 import { coverImage, mediaUrl } from "@/lib/images";
-import { basePrice, usesOwnPrice } from "@/lib/pricing";
+import { usesOwnPrice } from "@/lib/pricing";
+import { getProductPriceMap } from "@/lib/product-prices";
 import { SITE_URL } from "@/lib/seo";
 
 interface ProductPageProps {
@@ -20,7 +20,11 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   if (!product) return {};
 
   const image = mediaUrl(coverImage(product.images), "original");
-  const description = product.blurb || `${product.name} — figuras en yeso. Consultá disponibilidad y precio por WhatsApp.`;
+  const description =
+    product.blurb ||
+    (product.world === "tienda"
+      ? `${product.name}. Consultá disponibilidad y precio por WhatsApp.`
+      : `${product.name} — figuras en yeso. Consultá disponibilidad y precio por WhatsApp.`);
   return {
     title: product.name,
     description,
@@ -54,34 +58,14 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
   const ownPrice = usesOwnPrice(product.world);
   const defaultSizeId = product.availableSizes[0] ?? "";
   const initialSizeId = !ownPrice && size && product.availableSizes.includes(size) ? size : defaultSizeId;
-  const priceSizeIds = ownPrice ? [defaultSizeId] : productSizes.map((s) => s.id);
-
-  const priceEntries = await Promise.all(
-    priceSizeIds.flatMap((sizeId) =>
-      product.finishes.map(async (finishId) => {
-        const fallback: PriceQuote = { price: basePrice(product, allSizes[sizeId], finishId) ?? 0 };
-        const quote = await safeCall(
-          () =>
-            api.pricing.quote({
-              productSlug: product.id,
-              finishSlug: finishId,
-              ...(ownPrice ? {} : { sizeSlug: sizeId }),
-            }),
-          fallback,
-          `pricing.quote (${sizeId}|${finishId})`,
-        );
-        return [`${sizeId}|${finishId}`, quote] as const;
-      }),
-    ),
-  );
-  const priceMap: Record<string, PriceQuote> = Object.fromEntries(priceEntries);
+  const priceMap = await getProductPriceMap(product, productSizes, allSizes);
   const prices = Object.values(priceMap).map((q) => q.price).filter((p) => p > 0);
   const productImage = mediaUrl(coverImage(product.images), "original");
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    description: product.blurb || `${product.name} — figuras en yeso.`,
+    description: product.blurb || (product.world === "tienda" ? product.name : `${product.name} — figuras en yeso.`),
     ...(productImage ? { image: [productImage] } : {}),
     url: `${SITE_URL}/producto/${product.id}`,
     ...(prices.length > 0

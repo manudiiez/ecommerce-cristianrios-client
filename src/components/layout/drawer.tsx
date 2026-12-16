@@ -61,11 +61,6 @@ export function Drawer({ open, onClose, store, worlds }: DrawerProps) {
               Kits y combos
               <Chevron />
             </Link>
-            <Link href="/ofertas-flash" className={cn(navRowClass, "bg-flash/5 text-flash")} onClick={onClose}>
-              <Ico.bolt className="shrink-0" style={{ fontSize: 18 }} />
-              Ofertas Flash
-              <Chevron />
-            </Link>
             <Link href="/contacto" className={navRowClass} onClick={onClose}>
               <Ico.mail className="shrink-0 text-ink-soft" style={{ fontSize: 18 }} />
               Contacto

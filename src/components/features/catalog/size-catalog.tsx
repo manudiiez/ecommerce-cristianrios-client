@@ -1,6 +1,7 @@
 import type { Category, Finish, FinishId, Product, Size } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Pagination } from "@/components/ui/pagination";
 import { ars } from "@/lib/utils";
 import { ProductCard } from "./product-card";
 
@@ -94,24 +95,7 @@ export function SizeCatalog({
       </div>
 
       <div className="mt-8 flex flex-col items-center gap-[14px]">
-        {totalPages > 1 && (
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button variant="ghost" size="sm" disabled={page === 1} onClick={() => onPageChange(page - 1)}>
-              ‹ Anterior
-            </Button>
-            <span className="text-[13px] text-ink-soft">
-              Página {page} de {totalPages}
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={page === totalPages}
-              onClick={() => onPageChange(page + 1)}
-            >
-              Siguiente ›
-            </Button>
-          </div>
-        )}
+        <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} />
         {sizeNav}
       </div>
     </div>
