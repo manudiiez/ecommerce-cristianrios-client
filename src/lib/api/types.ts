@@ -8,11 +8,12 @@ export interface Store {
   minOrderTotal: number;
 }
 
-export type WorldId = "religioso" | "holistico";
+/** Mundos con productos en la tabla `products`. "tienda" son productos que no
+ * son figuras: sin tamaño ni acabado, con precio propio y variaciones opcionales. */
+export type WorldId = "religioso" | "holistico" | "tienda";
 
-/** World.id admite además "india": un mundo sin productos con talle, solo
- * consultable por WhatsApp (ver WhatsAppItem). No se ensancha WorldId
- * porque Product/Category/Kit/getSizesForWorld asumen solo religioso|holistico. */
+/** World.id admite además "india": un mundo sin productos, solo consultable
+ * por WhatsApp (ver WhatsAppItem). */
 export type WorldSlug = WorldId | "india";
 
 export interface World {
@@ -32,10 +33,12 @@ export interface Category {
   note?: string;
 }
 
+/** En Holístico el tamaño solo agrupa y ordena: su precio puede venir null y
+ * no se usa para mostrar precio (ver Product.price / Product.paintedPrice). */
 export interface Size {
   id: string;
   label: string;
-  price: number;
+  price: number | null;
   paintedAdd: number;
 }
 
@@ -82,6 +85,13 @@ export interface ProductImage extends GalleryImage {
   size?: string;
 }
 
+/** Variación de un producto de la Tienda. price null = usa el precio general. */
+export interface ProductVariant {
+  id: string;
+  label: string;
+  price: number | null;
+}
+
 export interface Product {
   id: string;
   cat?: string;
@@ -90,6 +100,13 @@ export interface Product {
   internalCode?: string;
   availableSizes: string[];
   finishes: FinishId[];
+  /** Precio propio (solo Holístico): sin pintar y pintada. null = no se vende
+   * con ese acabado. En Religioso vienen siempre null (el precio sale del tamaño). */
+  price: number | null;
+  paintedPrice: number | null;
+  /** Solo Tienda: nombre del tipo de variación (ej. "Forma") y sus opciones. */
+  variantGroup: string | null;
+  variants: ProductVariant[];
   blurb: string;
   tag?: string;
   discount?: ProductDiscount;
@@ -116,31 +133,6 @@ export interface Kit {
   regular?: number;
   note?: string;
   tag?: string;
-  images: GalleryImage[];
-}
-
-export interface FlashVariantValue {
-  id: string;
-  label: string;
-}
-
-export interface FlashVariantGroup {
-  id: string;
-  name: string;
-  values: FlashVariantValue[];
-}
-
-export interface FlashDeal {
-  id: string;
-  name: string;
-  kicker?: string;
-  blurb: string;
-  price: number;
-  regular?: number;
-  stockLeft?: number;
-  stockTotal?: number;
-  endsAt: number;
-  variantGroups: FlashVariantGroup[];
   images: GalleryImage[];
 }
 
@@ -178,17 +170,20 @@ export interface CartLine {
   key: string;
   id: string;
   name: string;
-  world: WorldId | "flash";
+  world: WorldId;
   cat?: string;
   /** Solo presentes para productos (type: "product"): slugs reales, no labels. */
   sizeId?: string;
   finishId?: FinishId;
+  /** Solo productos de la Tienda con variaciones. */
+  variantId?: string;
+  /** Texto de la variación para mostrar, ej. "Forma: Tijera". */
+  variantLabel?: string;
   sizeLabel: string;
   finishLabel: string;
   price: number;
   qty: number;
   isKit?: boolean;
-  isFlash?: boolean;
   imageUrl?: string;
   imageAlt?: string;
 }

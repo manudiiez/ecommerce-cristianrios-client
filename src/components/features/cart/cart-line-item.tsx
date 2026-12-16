@@ -9,7 +9,7 @@ import { ars } from "@/lib/utils";
 
 export function CartLineItem({ item }: { item: CartLine }) {
   const cart = useCart();
-  const isSpecial = item.cat === "kit" || item.cat === "flash";
+  const isSpecial = item.cat === "kit";
 
   return (
     <div className="grid grid-cols-[92px_1fr_auto] items-center gap-[18px] border-b border-line py-[18px]">
@@ -19,9 +19,8 @@ export function CartLineItem({ item }: { item: CartLine }) {
         </div>
       ) : (
         <Placeholder
-          world={item.world === "flash" ? undefined : item.world}
+          world={item.world}
           cat={isSpecial ? undefined : item.cat}
-          tint={item.isFlash ? "#3a2a22" : undefined}
           label={item.name}
           style={{ width: 92, height: 92, borderRadius: "var(--radius)", flexShrink: 0 }}
         />
@@ -29,8 +28,7 @@ export function CartLineItem({ item }: { item: CartLine }) {
       <div>
         <div className="font-display text-[19px] font-medium">{item.name}</div>
         <div className="mt-0.5 text-[13px] text-ink-soft">
-          {item.sizeLabel}
-          {item.finishLabel ? ` · ${item.finishLabel}` : ""}
+          {item.variantLabel ?? [item.sizeLabel, item.finishLabel].filter(Boolean).join(" · ")}
         </div>
         <span className="mt-2 inline-block cursor-pointer text-[12.5px] text-ink-soft hover:text-flash" onClick={() => cart.remove(item.key)}>
           Quitar

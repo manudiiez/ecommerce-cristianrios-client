@@ -56,23 +56,22 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: store.name,
       title,
       description: SITE_DESCRIPTION,
-      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: store.name }],
+      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: store.name }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: SITE_DESCRIPTION,
-      images: ["/og-image.png"],
+      images: ["/og-image.jpg"],
     },
   };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [worlds, categories, store, soonestFlash] = await Promise.all([
+  const [worlds, categories, store] = await Promise.all([
     safeCall(() => api.catalog.getWorlds(), [], "catalog.getWorlds (layout)"),
     safeCall(() => api.catalog.getCategories(), [], "catalog.getCategories (layout)"),
     safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (layout)"),
-    safeCall(() => api.flash.getSoonest(), null, "flash.getSoonest (layout)"),
   ]);
 
   const organizationJsonLd = {
@@ -101,7 +100,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Saltar al contenido
         </a>
         <CartProvider>
-          <SiteChrome worlds={worlds} categories={categories} store={store} soonestFlash={soonestFlash}>
+          <SiteChrome worlds={worlds} categories={categories} store={store}>
             {children}
           </SiteChrome>
         </CartProvider>

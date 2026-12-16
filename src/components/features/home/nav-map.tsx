@@ -26,6 +26,7 @@ const WORLD_NOTES: Record<string, string> = {
 export function NavMap({ worlds }: NavMapProps) {
   const [religioso, holistico] = getHeroWorlds(worlds);
   const india = worlds.find((w) => w.id === "india");
+  const tienda = worlds.find((w) => w.id === "tienda");
 
   const tiles: Tile[] = [
     {
@@ -65,13 +66,13 @@ export function NavMap({ worlds }: NavMapProps) {
       cta: "Ver kits",
     },
     {
-      id: "flash",
+      id: "tienda",
       size: "sm",
-      href: "/ofertas-flash",
-      kicker: "Por tiempo limitado",
-      title: "Ofertas Flash",
-      note: "Productos invitados",
-      cta: "Ver Ofertas Flash",
+      href: "/tienda",
+      kicker: tienda?.kicker ?? "Para todos los días",
+      title: tienda?.name ?? "Tienda",
+      note: "Velas, lámparas y más",
+      cta: `Ver ${(tienda?.name ?? "Tienda").toLowerCase()}`,
     },
   ];
 
@@ -84,7 +85,7 @@ export function NavMap({ worlds }: NavMapProps) {
             <h1 className="display mt-1.5 text-[clamp(30px,4.4vw,50px)]">Elegí por dónde entrar</h1>
           </div>
           <p className="max-w-[42ch] text-[15px] text-ink-soft">
-            Cinco secciones. Figuras en yeso, regalería holística, importados de la India, kits y ofertas por tiempo limitado.
+            Cinco secciones. Figuras en yeso, regalería holística, importados de la India, kits y la tienda.
           </p>
         </div>
         <div className="nt-grid">

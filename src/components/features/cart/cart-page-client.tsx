@@ -97,7 +97,7 @@ export function CartPageClient({ store }: { store: Store }) {
               Tu pedido está vacío
             </h2>
             <p className="text-ink-soft" style={{ maxWidth: "40ch", margin: "0 auto 22px" }}>
-              Sumá figuras, kits u ofertas flash y después coordinamos todo por WhatsApp o email.
+              Sumá figuras, kits o productos de la Tienda y después coordinamos todo por WhatsApp o email.
             </p>
             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
               <LinkButton href="/religioso" variant="clay">

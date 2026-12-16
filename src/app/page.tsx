@@ -1,6 +1,4 @@
 import { FeaturedRow } from "@/components/features/home/featured-row";
-import { FlashCarousel } from "@/components/features/home/flash-carousel";
-import { FlashTeaser } from "@/components/features/home/flash-teaser";
 import { KitsTeaser } from "@/components/features/home/kits-teaser";
 import { NavMap } from "@/components/features/home/nav-map";
 import { Strip } from "@/components/features/home/strip";
@@ -8,27 +6,24 @@ import { WaTeaser } from "@/components/features/home/wa-teaser";
 import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 
 export default async function HomePage() {
-  const [worlds, categories, featuredReligioso, featuredHolistico, kits, flash, allSizes, finishes, soonestFlash, store, waItems] =
+  const [worlds, categories, featuredReligioso, featuredHolistico, featuredTienda, kits, allSizes, finishes, store, waItems] =
     await Promise.all([
       api.catalog.getWorlds(),
       safeCall(() => api.catalog.getCategories(), [], "catalog.getCategories (home)"),
       safeCall(() => api.products.getFeatured("religioso", 8), [], "products.getFeatured religioso (home)"),
       safeCall(() => api.products.getFeatured("holistico", 8), [], "products.getFeatured holistico (home)"),
+      safeCall(() => api.products.getFeatured("tienda", 8), [], "products.getFeatured tienda (home)"),
       safeCall(() => api.kits.getAll(), [], "kits.getAll (home)"),
-      safeCall(() => api.flash.getAll(), [], "flash.getAll (home)"),
       api.catalog.getAllSizes(),
       api.catalog.getFinishes(),
-      safeCall(() => api.flash.getSoonest(), null, "flash.getSoonest (home)"),
       safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (home)"),
       safeCall(() => api.catalog.getWhatsappItems(), [], "catalog.getWhatsappItems (home)"),
     ]);
-  const liveFlash = flash.filter((d) => d.endsAt > Date.now());
 
   return (
     <main id="main">
       <NavMap worlds={worlds} />
       <Strip />
-      {liveFlash.length > 0 && <FlashCarousel deals={liveFlash} />}
       <FeaturedRow
         world="religioso"
         kicker="Lo más pedido"
@@ -49,7 +44,18 @@ export default async function HomePage() {
         allSizes={allSizes}
         finishes={finishes}
       />
-      {soonestFlash && <FlashTeaser deal={soonestFlash} />}
+      {featuredTienda.length > 0 && (
+        <FeaturedRow
+          world="tienda"
+          kicker="Para todos los días"
+          title="De la Tienda"
+          products={featuredTienda}
+          worlds={worlds}
+          categories={categories}
+          allSizes={allSizes}
+          finishes={finishes}
+        />
+      )}
       <KitsTeaser kits={kits} />
       <hr className="h-px border-0 bg-line" />
       <WaTeaser worlds={worlds} items={waItems} store={store} />
