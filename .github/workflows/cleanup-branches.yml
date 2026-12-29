@@ -16,7 +16,7 @@ jobs:
     if: >-
       github.event.pull_request.merged == true &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      !contains(fromJSON('["main","master","testing","develop"]'), github.event.pull_request.head.ref)
+      !contains(fromJSON('["main","master","testing","develop","remoto"]'), github.event.pull_request.head.ref)
     runs-on: ubuntu-latest
     steps:
       - name: Borrar rama mergeada

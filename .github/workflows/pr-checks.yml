@@ -1,11 +1,14 @@
 # Checks requeridos por los rulesets (flujo-github). No cambiar los `name:` de los jobs
 # sin actualizar scripts/apply-rulesets.sh.
+#
+# Los PR hacia `remoto` además verifican el código (job `verify`) y, si todo pasa, se
+# mergean solos (job `automerge`). Hacia develop/testing/main nunca hay merge automático.
 name: pr-checks
 
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
-    branches: [develop, testing, main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+    branches: [remoto, develop, testing, main]
 
 permissions:
   contents: read
@@ -44,9 +47,14 @@ jobs:
         run: |
           fail() { echo "::error::$1"; exit 1; }
           case "$BASE" in
+            remoto)
+              [[ "$HEAD_REPO" == "$REPO" ]] || fail "No se aceptan PRs desde forks hacia remoto."
+              [[ "$HEAD" =~ ^(feat|fix|perf|refactor|docs|test|build|ci|chore|style|revert)/.+ ]] \
+                || fail "A remoto solo entran ramas de trabajo (feat/, fix/, chore/…). Recibido: $HEAD"
+              ;;
             develop)
-              [[ "$HEAD" =~ ^(feat|fix|perf|refactor|docs|test|build|ci|chore|style|revert|dependabot)/.+ || "$HEAD" == "main" ]] \
-                || fail "A develop solo entran ramas de trabajo (feat/, fix/, chore/…) o el back-merge desde main. Recibido: $HEAD"
+              [[ "$HEAD" =~ ^(feat|fix|perf|refactor|docs|test|build|ci|chore|style|revert|dependabot)/.+ || "$HEAD" == "main" || "$HEAD" == "remoto" ]] \
+                || fail "A develop solo entran ramas de trabajo (feat/, fix/, chore/…), remoto o el back-merge desde main. Recibido: $HEAD"
               ;;
             testing)
               [[ "$HEAD_REPO" == "$REPO" ]] || fail "No se aceptan PRs desde forks hacia testing."
@@ -58,3 +66,42 @@ jobs:
               ;;
           esac
           echo "OK: $HEAD -> $BASE"
+
+  # Solo PRs que entran o salen de `remoto`.
+  verify:
+    name: verify
+    if: github.base_ref == 'remoto' || github.head_ref == 'remoto'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+
+  # Merge automático: exclusivo de la rama `remoto`. Para frenarlo, abrir el PR como draft.
+  automerge:
+    name: automerge
+    needs: [pr-title, branch-policy, verify]
+    if: >-
+      github.base_ref == 'remoto' &&
+      github.event.pull_request.state == 'open' &&
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Mergear en remoto y borrar la rama de trabajo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$SHA"

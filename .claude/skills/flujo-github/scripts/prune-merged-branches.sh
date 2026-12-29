@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # flujo-github — Borra ramas que ya están completamente incluidas en main o develop (sin commits propios),
-# en GitHub y en local. Nunca toca main/master/testing/develop ni la rama actual.
+# en GitHub y en local. Nunca toca main/master/testing/develop/remoto ni la rama actual.
 #
 # Uso: prune-merged-branches.sh [--dry-run] [--remote-only] [--repo owner/nombre]
 set -euo pipefail
@@ -18,7 +18,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 [[ -n "$REPO" ]] || REPO="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
-PERMANENT_RE='^(main|master|testing|develop)$'
+PERMANENT_RE='^(main|master|testing|develop|remoto)$'
 
 git fetch --prune --quiet origin
 
