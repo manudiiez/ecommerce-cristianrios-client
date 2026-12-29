@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { WorldId } from "@/lib/api";
-import { StoreIllustration } from "@/components/features/home/store-illustration";
 import { Ico } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +10,7 @@ interface Door {
   examples: string;
   cta: string;
   bg: string;
-  image?: { src: string; alt: string; className: string };
+  image: { src: string; alt: string; className: string };
 }
 
 /** Textos fijos a propósito: nombres descriptivos para que el home se entienda
@@ -48,6 +47,11 @@ const WORLD_DOORS: Door[] = [
     examples: "Velas, lámparas y más productos",
     cta: "Ver la tienda",
     bg: "bg-spice",
+    image: {
+      src: "/hero-tienda.jpeg",
+      alt: "Velas de colores con forma de puño, tijera y espada",
+      className: "object-center",
+    },
   },
 ];
 
@@ -66,18 +70,14 @@ function DoorCard({ door }: { door: Door }) {
       )}
     >
       <span className="relative block w-[38%] shrink-0 overflow-hidden bg-spice-soft sm:h-[clamp(180px,23vw,290px)] sm:w-full">
-        {door.image ? (
-          <Image
-            src={door.image.src}
-            alt={door.image.alt}
-            fill
-            loading="eager"
-            sizes="(max-width: 640px) 75vw, 420px"
-            className={cn("object-cover", door.image.className)}
-          />
-        ) : (
-          <StoreIllustration className="absolute inset-0 h-full w-full" />
-        )}
+        <Image
+          src={door.image.src}
+          alt={door.image.alt}
+          fill
+          loading="eager"
+          sizes="(max-width: 640px) 75vw, 420px"
+          className={cn("object-cover", door.image.className)}
+        />
       </span>
       <span className="flex min-h-[184px] min-w-0 flex-1 flex-col gap-1.5 p-4 sm:p-6">
         <span className="font-display text-[31px] leading-none font-bold lg:text-[38px]">{door.title}</span>
