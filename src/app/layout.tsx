@@ -3,7 +3,7 @@ import { Cormorant_Garamond, Jost, Pinyon_Script } from "next/font/google";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { JsonLd } from "@/components/seo/json-ld";
 import { CartProvider } from "@/hooks/use-cart";
-import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
+import { api, DEFAULT_STORE, getHeroWorlds, safeCall, type WorldId } from "@/lib/api";
 import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
@@ -74,6 +74,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (layout)"),
   ]);
 
+  // El footer lista los tamaños de los mundos que no tienen categorías.
+  const worldsWithoutCategories = getHeroWorlds(worlds).filter((w) => !categories.some((c) => c.world === w.id));
+  const sizesByWorld = Object.fromEntries(
+    await Promise.all(
+      worldsWithoutCategories.map(async (w) => [
+        w.id,
+        await safeCall(() => api.catalog.getSizesForWorld(w.id as WorldId), [], `catalog.getSizesForWorld ${w.id} (layout)`),
+      ]),
+    ),
+  );
+
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -100,7 +111,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Saltar al contenido
         </a>
         <CartProvider>
-          <SiteChrome worlds={worlds} categories={categories} store={store}>
+          <SiteChrome worlds={worlds} categories={categories} store={store} sizesByWorld={sizesByWorld}>
             {children}
           </SiteChrome>
         </CartProvider>

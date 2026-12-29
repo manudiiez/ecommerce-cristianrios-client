@@ -23,9 +23,9 @@ function normalize(s: string) {
     .trim();
 }
 
-export function useShopFilter(baseProducts: Product[], world: WorldId, worldSizes: Size[]) {
+export function useShopFilter(baseProducts: Product[], world: WorldId, worldSizes: Size[], initialSizeId?: string) {
   const [search, setSearch] = useState("");
-  const [activeSizeId, setActiveSizeId] = useState<string>(worldSizes[0]?.id ?? "");
+  const [activeSizeId, setActiveSizeId] = useState<string>(initialSizeId ?? worldSizes[0]?.id ?? "");
   const [cats, setCats] = useState<string[]>([]);
   const [onlyOffers, setOnlyOffers] = useState(false);
   const [page, setPage] = useState(1);
