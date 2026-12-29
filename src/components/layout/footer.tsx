@@ -1,28 +1,39 @@
 import Link from "next/link";
-import type { Category, Store, World } from "@/lib/api";
+import type { Category, Size, Store, World, WorldSlug } from "@/lib/api";
 import { getHeroWorlds } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
 import { LinkButton } from "@/components/ui/button";
-import { mailLink, waLink } from "@/lib/utils";
+import { breakAfterCommas, mailLink, waLink } from "@/lib/utils";
 
 interface FooterProps {
   categories: Category[];
   store: Store;
   worlds: World[];
+  /** Tamaños de los mundos principales que no tienen categorías. */
+  sizesByWorld: Partial<Record<WorldSlug, Size[]>>;
+}
+
+const MAX_LINKS = 10;
+
+/** Hasta 10 categorías del mundo; si no tiene ninguna, sus tamaños. */
+function worldLinks(world: World, categories: Category[], sizes: Size[]) {
+  const own = categories.filter((c) => c.world === world.id);
+  const links = own.length
+    ? own.map((c) => ({ href: `/categoria/${c.id}`, label: c.name }))
+    : sizes.map((s) => ({ href: `/${world.id}?size=${encodeURIComponent(s.id)}`, label: s.label }));
+  return links.slice(0, MAX_LINKS);
 }
 
 const h5Class = "mb-3.5 text-[13px] font-semibold tracking-[0.14em] text-paper uppercase";
 const ulClass = "flex flex-col gap-[9px] text-sm list-none m-0 p-0";
 const linkClass = "cursor-pointer hover:text-paper";
 
-export function Footer({ categories, store, worlds }: FooterProps) {
+export function Footer({ categories, store, worlds, sizesByWorld }: FooterProps) {
   const [w1, w2] = getHeroWorlds(worlds);
-  const relig = categories.filter((c) => c.world === w1.id).slice(0, 5);
-  const holi = categories.filter((c) => c.world === w2.id);
 
   return (
     <footer className="mt-[70px] bg-ink text-[color-mix(in_oklab,var(--color-paper)_80%,transparent)]">
-      <div className="wrap grid grid-cols-[1.5fr_1fr_1fr_1.4fr] gap-9 pt-14 pb-10 max-[820px]:grid-cols-2 max-[820px]:gap-7 max-[480px]:grid-cols-1">
+      <div className="wrap grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)] gap-9 pt-14 pb-10 max-[820px]:grid-cols-2 max-[820px]:gap-7 max-[480px]:grid-cols-1">
         <div>
           <b className="font-display block text-[26px] text-paper">{store.name}</b>
           {store.tagline && <span className="script text-[22px] text-rose">{store.tagline}</span>}
@@ -50,30 +61,20 @@ export function Footer({ categories, store, worlds }: FooterProps) {
             </LinkButton>
           </div>
         </div>
-        <div>
-          <h5 className={h5Class}>{w1.name}</h5>
-          <ul className={ulClass}>
-            {relig.map((c) => (
-              <li key={c.id}>
-                <Link href={`/categoria/${c.id}`} className={linkClass}>
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h5 className={h5Class}>{w2.name}</h5>
-          <ul className={ulClass}>
-            {holi.map((c) => (
-              <li key={c.id}>
-                <Link href={`/categoria/${c.id}`} className={linkClass}>
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {[w1, w2].map((w) => (
+          <div key={w.id}>
+            <h5 className={h5Class}>{w.name}</h5>
+            <ul className={ulClass}>
+              {worldLinks(w, categories, sizesByWorld[w.id] ?? []).map((l) => (
+                <li key={l.href} className="wrap-anywhere">
+                  <Link href={l.href} className={linkClass}>
+                    {breakAfterCommas(l.label)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
         <div>
           <h5 className={h5Class}>Comprar</h5>
           <ul className={ulClass}>

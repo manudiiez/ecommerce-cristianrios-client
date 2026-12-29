@@ -18,6 +18,8 @@ interface ShopCatalogProps {
   finishes: Record<FinishId, Finish>;
   categories: Category[];
   worldCats?: Category[];
+  /** Tamaño con el que abre el catálogo; si no existe, abre en el primero. */
+  initialSizeId?: string;
 }
 
 export function ShopCatalog({
@@ -28,8 +30,9 @@ export function ShopCatalog({
   finishes,
   categories,
   worldCats,
+  initialSizeId,
 }: ShopCatalogProps) {
-  const f = useShopFilter(products, world, worldSizes);
+  const f = useShopFilter(products, world, worldSizes, initialSizeId);
   const [showFilters, setShowFilters] = useState(false);
   const ownPrice = usesOwnPrice(world);
 

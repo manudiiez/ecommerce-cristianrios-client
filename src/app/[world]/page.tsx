@@ -28,8 +28,14 @@ export async function generateMetadata({ params }: { params: Promise<{ world: st
   };
 }
 
-export default async function WorldPage({ params }: { params: Promise<{ world: string }> }) {
+interface WorldPageProps {
+  params: Promise<{ world: string }>;
+  searchParams: Promise<{ size?: string | string[] }>;
+}
+
+export default async function WorldPage({ params, searchParams }: WorldPageProps) {
   const { world: worldParam } = await params;
+  const { size } = await searchParams;
   if (!WORLD_IDS.includes(worldParam as WorldId)) notFound();
   const world = worldParam as WorldId;
 
@@ -66,6 +72,9 @@ export default async function WorldPage({ params }: { params: Promise<{ world: s
           <IndiaCta />
         </div>
         <ShopCatalog
+          // Al entrar con otro ?size= (links del footer) el catálogo arranca de nuevo en ese tamaño.
+          key={String(size ?? "")}
+          initialSizeId={typeof size === "string" ? size : undefined}
           products={products}
           world={world}
           worldSizes={sizes}
