@@ -1,79 +1,48 @@
-import { FeaturedRow } from "@/components/features/home/featured-row";
-import { KitsTeaser } from "@/components/features/home/kits-teaser";
-import { NavMap } from "@/components/features/home/nav-map";
-import { Strip } from "@/components/features/home/strip";
-import { WaTeaser } from "@/components/features/home/wa-teaser";
-import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
+import { FeaturedSection } from "@/components/features/home/featured-section";
+import { HelpBanner } from "@/components/features/home/help-banner";
+import { HowToBuy } from "@/components/features/home/how-to-buy";
+import { WorldDoors } from "@/components/features/home/world-doors";
+import { api, DEFAULT_STORE, safeCall, type WorldId } from "@/lib/api";
+
+const FEATURED_LIMIT = 8;
+
+const FEATURED_SECTIONS: { world: WorldId; title: string; linkLabel: string }[] = [
+  { world: "religioso", title: "Figuras religiosas destacadas", linkLabel: "Ver todas" },
+  { world: "holistico", title: "Figuras holísticas destacadas", linkLabel: "Ver todas" },
+  { world: "tienda", title: "Productos destacados", linkLabel: "Ver la tienda" },
+];
 
 export default async function HomePage() {
-  const [worlds, categories, featuredReligioso, featuredHolistico, featuredTienda, kits, allSizes, finishes, store, waItems] =
-    await Promise.all([
-      api.catalog.getWorlds(),
-      safeCall(() => api.catalog.getCategories(), [], "catalog.getCategories (home)"),
-      safeCall(() => api.products.getFeatured("religioso", 8), [], "products.getFeatured religioso (home)"),
-      safeCall(() => api.products.getFeatured("holistico", 8), [], "products.getFeatured holistico (home)"),
-      safeCall(() => api.products.getFeatured("tienda", 8), [], "products.getFeatured tienda (home)"),
-      safeCall(() => api.kits.getAll(), [], "kits.getAll (home)"),
-      api.catalog.getAllSizes(),
-      api.catalog.getFinishes(),
-      safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (home)"),
-      safeCall(() => api.catalog.getWhatsappItems(), [], "catalog.getWhatsappItems (home)"),
-    ]);
+  const [featured, categories, allSizes, finishes, store] = await Promise.all([
+    Promise.all(
+      FEATURED_SECTIONS.map(({ world }) =>
+        safeCall(() => api.products.getFeatured(world, FEATURED_LIMIT), [], `products.getFeatured ${world} (home)`),
+      ),
+    ),
+    safeCall(() => api.catalog.getCategories(), [], "catalog.getCategories (home)"),
+    safeCall(() => api.catalog.getAllSizes(), null, "catalog.getAllSizes (home)"),
+    safeCall(() => api.catalog.getFinishes(), null, "catalog.getFinishes (home)"),
+    safeCall(() => api.store.get(), DEFAULT_STORE, "store.get (home)"),
+  ]);
 
   return (
     <main id="main">
-      <NavMap worlds={worlds} />
-      <Strip />
-      <FeaturedRow
-        world="religioso"
-        kicker="Lo más pedido"
-        title="Figuras Religiosas Destacadas"
-        products={featuredReligioso}
-        worlds={worlds}
-        categories={categories}
-        allSizes={allSizes}
-        finishes={finishes}
-      />
-      <FeaturedRow
-        world="holistico"
-        kicker="Para tu ritual"
-        title="Regalería Holística Destacada"
-        products={featuredHolistico}
-        worlds={worlds}
-        categories={categories}
-        allSizes={allSizes}
-        finishes={finishes}
-      />
-      {featuredTienda.length > 0 && (
-        <FeaturedRow
-          world="tienda"
-          kicker="Para todos los días"
-          title="De la Tienda"
-          products={featuredTienda}
-          worlds={worlds}
-          categories={categories}
-          allSizes={allSizes}
-          finishes={finishes}
-        />
-      )}
-      <KitsTeaser kits={kits} />
-      <hr className="h-px border-0 bg-line" />
-      <WaTeaser worlds={worlds} items={waItems} store={store} />
-
-      <section className="section" style={{ paddingBlock: 30 }}>
-        <div className="wrap">
-          <span className="kicker">Sobre {store.name}</span>
-          <h2 className="display" style={{ fontSize: 24, margin: "6px 0 10px" }}>
-            Figuras religiosas de yeso y regalería holística
-          </h2>
-          <p className="text-ink-soft" style={{ maxWidth: "68ch", fontSize: 14.5 }}>
-            En {store.name} trabajamos figuras religiosas en yeso —vírgenes, santos, cruces y
-            ángeles— y regalería holística con budas, elefantes y hornillos, además de productos
-            importados de India. Comprá figuras de yeso por WhatsApp, sin pago online, con envíos a
-            todo el país.
-          </p>
-        </div>
-      </section>
+      <WorldDoors />
+      {/* Sin tamaños o acabados no se puede calcular el precio de las tarjetas. */}
+      {allSizes &&
+        finishes &&
+        FEATURED_SECTIONS.map((section, i) => (
+          <FeaturedSection
+            key={section.world}
+            {...section}
+            products={featured[i]}
+            categories={categories}
+            allSizes={allSizes}
+            finishes={finishes}
+          />
+        ))}
+      <HowToBuy />
+      <HelpBanner store={store} />
     </main>
   );
 }
