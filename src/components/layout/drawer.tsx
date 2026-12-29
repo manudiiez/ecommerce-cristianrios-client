@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { Store, World } from "@/lib/api";
+import { sortWorldsForMenu } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
 import { Logo } from "@/components/layout/header";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,7 @@ function Chevron() {
 export function Drawer({ open, onClose, store, worlds }: DrawerProps) {
   if (!open) return null;
 
-  const sortedWorlds = [...worlds].sort((a, b) => a.order - b.order);
+  const sortedWorlds = sortWorldsForMenu(worlds);
 
   return (
     <>
