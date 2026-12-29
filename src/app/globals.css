@@ -77,7 +77,6 @@
   --leading-display: 1.04;
 
   --animate-fade-in: fadeIn 0.4s ease;
-  --animate-marquee: marquee 28s linear infinite;
 }
 
 @layer components {
@@ -255,11 +254,6 @@
       transform: none;
     }
   }
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
-    }
-  }
 }
 
 @layer components {
@@ -368,118 +362,6 @@
     }
     .split-half.dim {
       filter: none;
-    }
-  }
-
-  /* Grid de accesos directos (hero alternativo de home): columnas con span
-     variable por tarjeta + gradiente por id — no expresable como utility
-     estática. */
-  .nt-grid {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 14px;
-  }
-  .nt {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    isolation: isolate;
-    color: #fff;
-    border-radius: var(--radius-lg);
-    min-height: 210px;
-    box-shadow: var(--shadow-brand);
-    transition: transform 0.18s ease;
-  }
-  .nt:hover {
-    transform: translateY(-3px);
-  }
-  .nt.big {
-    grid-column: span 3;
-    min-height: 320px;
-  }
-  .nt.sm {
-    grid-column: span 2;
-  }
-  .nt-veil {
-    position: absolute;
-    inset: 0;
-  }
-  .nt-in {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    height: 100%;
-    padding: 24px;
-  }
-  .nt-k {
-    font-size: 13px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    font-weight: 800;
-  }
-  .nt-t {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: clamp(26px, 2.8vw, 40px);
-    line-height: 1.05;
-  }
-  .nt-n {
-    font-size: 16px;
-    font-weight: 600;
-  }
-  .nt-go {
-    margin-top: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 800;
-    font-size: 16px;
-    transition: gap 0.18s ease;
-  }
-  .nt:hover .nt-go {
-    gap: 14px;
-  }
-  .nt-religioso .nt-veil {
-    background: linear-gradient(155deg, var(--color-clay) 0%, var(--color-clay-deep) 86%);
-  }
-  .nt-holistico .nt-veil {
-    background: linear-gradient(200deg, var(--color-rose) 0%, var(--color-rose-deep) 86%);
-  }
-  .nt-india .nt-veil {
-    background: linear-gradient(160deg, var(--color-spice) 0%, var(--color-spice-deep) 92%);
-  }
-  .nt-kits .nt-veil {
-    background: linear-gradient(160deg, var(--color-moss) 0%, var(--color-moss-deep) 92%);
-  }
-  .nt-tienda .nt-veil {
-    background: linear-gradient(160deg, var(--color-flash) 0%, var(--color-flash-deep) 94%);
-  }
-  @media (max-width: 900px) {
-    .nt-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .nt.big {
-      grid-column: span 2;
-      min-height: 250px;
-    }
-    .nt.sm {
-      grid-column: span 1;
-    }
-    .nt.nt-tienda {
-      grid-column: span 2;
-      min-height: 170px;
-    }
-  }
-  @media (max-width: 560px) {
-    .nt-grid {
-      grid-template-columns: 1fr;
-    }
-    .nt.big,
-    .nt.sm,
-    .nt.nt-tienda {
-      grid-column: span 1;
-      min-height: 180px;
     }
   }
 
