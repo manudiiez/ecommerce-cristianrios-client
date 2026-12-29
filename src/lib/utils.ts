@@ -5,6 +5,13 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+const DIACRITICS_RE = new RegExp(`[${String.fromCharCode(0x300)}-${String.fromCharCode(0x36f)}]`, "g");
+
+/** Para comparar textos en búsquedas: sin acentos, mayúsculas ni espacios en los bordes. */
+export function normalizeText(s: string) {
+  return s.normalize("NFD").replace(DIACRITICS_RE, "").toLowerCase().trim();
+}
+
 /** Permite cortar línea después de cada coma sin espacio, para nombres cargados
  * como "SOÑADORAS,CARRUSEL,JOYERO". */
 export function breakAfterCommas(text: string) {

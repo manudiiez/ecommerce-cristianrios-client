@@ -2,15 +2,10 @@
 
 import { useState } from "react";
 import type { Product } from "@/lib/api";
+import { normalizeText } from "@/lib/utils";
 import type { CatalogFilterControls } from "@/components/features/catalog/use-shop-filter";
 
 const PAGE_SIZE = 24;
-
-const DIACRITICS_RE = new RegExp(`[${String.fromCharCode(0x300)}-${String.fromCharCode(0x36f)}]`, "g");
-
-function normalize(s: string) {
-  return s.normalize("NFD").replace(DIACRITICS_RE, "").toLowerCase().trim();
-}
 
 /** Filtros de la Tienda: búsqueda, categorías y descuento, sin tamaños. */
 export function useStoreFilter(baseProducts: Product[]) {
@@ -19,9 +14,9 @@ export function useStoreFilter(baseProducts: Product[]) {
   const [onlyOffers, setOnlyOffers] = useState(false);
   const [page, setPage] = useState(1);
 
-  const q = normalize(search);
+  const q = normalizeText(search);
   const filtered = baseProducts.filter((p) => {
-    if (q && !normalize(`${p.name} ${p.internalCode ?? ""}`).includes(q)) return false;
+    if (q && !normalizeText(`${p.name} ${p.internalCode ?? ""}`).includes(q)) return false;
     if (cats.length && (!p.cat || !cats.includes(p.cat))) return false;
     if (onlyOffers && !p.discount) return false;
     return true;
