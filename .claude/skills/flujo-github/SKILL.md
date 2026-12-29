@@ -29,11 +29,11 @@ Los datos propios de cada repo (scopes, comandos de test/lint, nombre de imagen,
 
 1. **Primero el issue.** Todo cambio de código (arreglo, mejora o funcionalidad) arranca con un issue. Si el usuario dice "arreglá X" o "quiero cambiar X" y no hay issue, Claude lo crea antes de tocar código, y el PR lo referencia con `Closes #N`.
 2. Nunca `git push` a `develop`, `testing` o `main`. Nunca `--force` sobre ellas. Nunca borrar ni mover un tag `v*`.
-3. Nunca mergear un PR (`gh pr merge`). Claude crea el PR, pasa el link y ahí termina; el usuario revisa y mergea en GitHub.
+3. Nunca mergear un PR (`gh pr merge` ni por API). Claude crea el PR, pasa el link y ahí termina; el usuario revisa y mergea en GitHub. Única variante: los PR hacia `remoto` los mergea GitHub Actions (ver "Modo remoto").
 4. Nunca commitear en una rama permanente. Si estás en una, creá una rama de trabajo primero.
 5. Todo commit y todo título de PR sigue Conventional Commits (ver abajo). Si el hook `commit-msg` rechaza un mensaje, se corrige el mensaje; nunca se usa `--no-verify`.
 6. Nunca crear un tag de versión ni una release sin que el usuario lo pida explícitamente.
-7. Nunca borrar `main`, `testing` ni `develop`. Las ramas de trabajo sí se borran cuando su PR se mergea (ver "Limpieza de ramas").
+7. Nunca borrar `main`, `testing`, `develop` ni `remoto`. Las ramas de trabajo sí se borran cuando su PR se mergea (ver "Limpieza de ramas").
 8. Antes de cualquier operación, `git fetch --prune` y verificar que el árbol de trabajo esté limpio (`git status --porcelain`). Si hay cambios ajenos a la tarea, preguntar antes de tocarlos.
 
 Al empezar a trabajar en el repo, verificá que el hook esté activo: `git config core.hooksPath` debe devolver `.githooks`. Si no, ejecutá `git config core.hooksPath .githooks`.
@@ -53,10 +53,40 @@ Detalle, ejemplos y el mapeo a SemVer: `references/conventional-commits.md`.
 
 ## Ramas de trabajo
 
-- Nacen **siempre** de `develop` actualizado: `git switch develop && git pull --ff-only && git switch -c <rama>`.
+- Nacen **siempre** de `develop` actualizado (o de `remoto`, si el `CLAUDE.md` del repo lo tiene activo; ver "Modo remoto"): `git switch develop && git pull --ff-only && git switch -c <rama>`.
 - Nombre: `<tipo>/<n°issue>-<slug-corto>` → `feat/42-filtro-precio`, `fix/57-precio-null`, `chore/88-actualizar-deps`.
 - Tipos de rama válidos: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `style`, `revert`. Para urgencias en producción, `hotfix/` (ver Hotfix). El check `branch-policy` rechaza cualquier otro prefijo hacia `develop`.
 - Vida corta: si `develop` avanzó, actualizar con `git rebase origin/develop` (es tu rama, se puede reescribir) y `git push --force-with-lease` **solo sobre la rama de trabajo**.
+
+## Modo remoto
+
+Aplica solo si el `CLAUDE.md` del repo dice que la rama `remoto` está activa. Sirve para que el usuario pida cambios desde el celular sin aprobar cada PR. Donde esta skill dice "desde `develop`" o "PR a `develop`" para una rama de trabajo, se usa `remoto`; todo lo demás (issue primero, convenciones, verificaciones) sigue igual.
+
+```
+fix/57-… ─(PR squash, automático)─▶ remoto ─(un solo PR, lo mergea el usuario)─▶ develop
+```
+
+En cada pedido:
+
+1. **Sincronizar `remoto` con `develop`** antes de sacar la rama. Es el único push directo permitido a `remoto`:
+   ```bash
+   git fetch --prune && git switch remoto && git pull --ff-only
+   git merge --no-edit origin/develop && git push origin remoto
+   ```
+   Si hay conflictos, `git merge --abort` y resolverlos en una rama `chore/…` con PR a `remoto`. Nunca `--force` sobre `remoto`.
+2. Issue, rama desde `remoto`, commits, verificación local y PR a `remoto` con `Closes #N`.
+3. El workflow `pr-checks` corre `pr-title`, `branch-policy` y `verify`; si pasan, el job `automerge` hace squash y borra la rama. Esperar el resultado. Si un check falla, corregir en la misma rama y volver a pushear; no saltearlo.
+4. **Crear o actualizar el PR `remoto → develop`**, siempre después del merge anterior. Título convencional que resuma lo acumulado; cuerpo con la lista de cambios, cómo probarlos y un `Closes #N` por issue. Hay que editarlo en cada tanda: los merges de Actions no disparan checks, y es esa edición la que los corre sobre el último commit.
+5. Pasarle al usuario ese link. Ese PR **no se mergea nunca** desde Claude.
+
+A tener en cuenta:
+
+- Los issues se cierran cuando `remoto` entra a `develop`, no antes.
+- El PR `remoto → develop` se mergea con **"Create a merge commit"**, no squash: con squash las historias divergen y el PR siguiente vuelve a listar cambios ya integrados.
+- Para que un PR a `remoto` espere revisión, abrirlo como draft: `automerge` lo ignora hasta que se marque como listo.
+- Si un PR a `remoto` toca `.github/workflows/`, el token de Actions puede no tener permiso para mergearlo: queda abierto y lo mergea el usuario.
+- Avisar en el resumen, y en el PR a `develop`, si el cambio incluye migraciones, borra datos o depende de que se despliegue antes el otro repo (panel / cliente).
+- En sesiones de Claude en la nube `gh pr` y `gh issue` pueden fallar porque no hay GraphQL. Usar REST: `gh api repos/<owner>/<repo>/issues` y `.../pulls` con `-f title=… -f head=… -f base=… -F body=@archivo`.
 
 ## Tareas habituales
 
