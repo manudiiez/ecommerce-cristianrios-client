@@ -1,7 +1,7 @@
 "use client";
 
 import type { Category, Size, WorldId } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { breakAfterCommas, cn } from "@/lib/utils";
 import type { CatalogFilterControls } from "./use-shop-filter";
 
 const fchipClass =
@@ -47,7 +47,7 @@ export function FiltersSidebar({ f, worldCats, worldSizes, collapsed }: FiltersS
                 onChange={() => set.toggleCat(c.id)}
                 className="mt-px h-[17px] w-[17px] shrink-0 cursor-pointer accent-ink"
               />
-              <span className="min-w-0 flex-1 wrap-anywhere">{c.name}</span>
+              <span className="min-w-0 flex-1 wrap-anywhere">{breakAfterCommas(c.name)}</span>
               <span className="shrink-0 text-[13px] text-ink-soft">{c.count}</span>
             </label>
           ))}
@@ -64,8 +64,7 @@ export function FiltersSidebar({ f, worldCats, worldSizes, collapsed }: FiltersS
               className={cn(fchipClass, state.activeSizeId === s.id && "border-ink bg-ink text-paper")}
               onClick={() => set.selectSize?.(s.id)}
             >
-              {/* Permite cortar después de cada coma ("SOÑADORAS,CARRUSEL,JOYERO"). */}
-              {s.label.replace(/,(?=\S)/g, ",\u200B")}
+              {breakAfterCommas(s.label)}
             </button>
           ))}
         </div>

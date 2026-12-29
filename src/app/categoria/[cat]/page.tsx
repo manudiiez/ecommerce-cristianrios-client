@@ -11,10 +11,10 @@ import { api, DEFAULT_STORE, safeCall } from "@/lib/api";
 import type { WorldId } from "@/lib/api";
 import { isStoreWorld, usesOwnPrice, worldAccent } from "@/lib/pricing";
 import { WORLD_SEO_TITLE } from "@/lib/seo";
-import { cn } from "@/lib/utils";
+import { breakAfterCommas, cn } from "@/lib/utils";
 
 const catChipClass =
-  "inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong bg-surface py-[9px] px-[15px] text-[13.5px] font-semibold transition duration-150 hover:border-ink";
+  "inline-flex max-w-full cursor-pointer items-center gap-2 rounded-3xl border border-line-strong bg-surface py-[9px] px-[15px] text-[13.5px] font-semibold transition duration-150 hover:border-ink";
 
 export async function generateMetadata({ params }: { params: Promise<{ cat: string }> }): Promise<Metadata> {
   const { cat: catId } = await params;
@@ -71,7 +71,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
           <span className="kicker" style={{ color: isStore ? "var(--color-spice-deep)" : accent === "clay" ? "var(--clay-deep)" : "var(--rose-deep)" }}>
             {w.name}
           </span>
-          <h1 className="display">{category.name}</h1>
+          <h1 className="display wrap-anywhere">{breakAfterCommas(category.name)}</h1>
           {!isStore && (
             <p>
               Disponible en varios tamaños.
@@ -91,7 +91,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat: 
                 href={`/categoria/${s.id}`}
                 className={cn(catChipClass, active && "border-ink bg-ink text-paper")}
               >
-                {s.name}{" "}
+                <span className="min-w-0 wrap-anywhere">{breakAfterCommas(s.name)}</span>{" "}
                 <span className={active ? "text-[color-mix(in_oklab,var(--color-paper)_70%,transparent)] font-medium" : "font-medium text-ink-soft"}>
                   {s.count}
                 </span>

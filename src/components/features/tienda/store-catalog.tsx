@@ -48,7 +48,7 @@ export function StoreCatalog({ products, categories, storeCats = [], allSizes, f
 
       <ActiveFilterChips f={f} categories={categories} />
 
-      <div className="grid grid-cols-[248px_1fr] items-start gap-9 max-[880px]:grid-cols-1 max-[880px]:gap-[18px]">
+      <div className="grid grid-cols-[248px_minmax(0,1fr)] items-start gap-9 max-[880px]:grid-cols-1 max-[880px]:gap-[18px]">
         <FiltersSidebar f={f} worldCats={usedCats} worldSizes={[]} world="tienda" collapsed={!showFilters} />
         <div>
           {f.totalCount === 0 ? (

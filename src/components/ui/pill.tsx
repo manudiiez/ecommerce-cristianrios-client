@@ -14,6 +14,17 @@ export const pillKindClass: Record<PillKind, string> = {
   outline: "bg-transparent border border-line-strong text-ink-soft",
 };
 
-export function Pill({ kind, children }: { kind: PillKind; children: ReactNode }) {
-  return <span className={cn(pillBase, pillKindClass[kind])}>{children}</span>;
+interface PillProps {
+  kind: PillKind;
+  /** Para textos cargados a mano, que pueden ser largos: ocupa varias líneas en vez de desbordar. */
+  wrap?: boolean;
+  children: ReactNode;
+}
+
+export function Pill({ kind, wrap, children }: PillProps) {
+  return (
+    <span className={cn(pillBase, pillKindClass[kind], wrap && "max-w-full rounded-xl whitespace-normal wrap-anywhere")}>
+      {children}
+    </span>
+  );
 }
