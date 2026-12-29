@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment } from "react";
 import type { Store, World } from "@/lib/api";
+import { sortWorldsForMenu } from "@/lib/api";
 import { Ico } from "@/components/ui/icon";
 import { useCart } from "@/hooks/use-cart";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,7 @@ export function Header({ onMenu, store, worlds }: { onMenu: () => void; store: S
   const pathname = usePathname();
   const isWorld = (world: string) => pathname === `/${world}`;
   const active = (test: boolean) => cn(navLinkClass, test && "text-ink");
-  const sortedWorlds = [...worlds].sort((a, b) => a.order - b.order);
+  const sortedWorlds = sortWorldsForMenu(worlds);
 
   return (
     <>
