@@ -23,7 +23,7 @@ export function FiltersSidebar({ f, worldCats, worldSizes, collapsed }: FiltersS
   return (
     <aside
       className={cn(
-        "flex min-w-0 flex-col gap-[22px] rounded-lg border border-line bg-surface p-[22px] sticky top-[90px] max-[880px]:static",
+        "flex min-w-0 flex-col gap-[22px] rounded-lg border border-line bg-surface p-[22px] sticky top-[calc(var(--header-h)+16px)] max-[880px]:static",
         collapsed && "max-[880px]:hidden",
       )}
     >
