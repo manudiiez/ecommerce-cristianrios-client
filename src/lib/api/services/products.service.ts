@@ -40,10 +40,12 @@ export const productsService: ProductsService = {
       sort: "featuredOrder",
       limit: String(limit),
     });
+    // Sin ningún destacado la home no muestra la sección: no se completa.
+    if (featured.length === 0) return [];
     if (featured.length >= limit) return featured.map(mapProduct);
 
-    // Si no hay suficientes destacados, completar con productos normales del
-    // mismo mundo para que el carrusel de la home nunca quede vacío.
+    // Con al menos uno, completar con productos normales del mismo mundo para
+    // que el carrusel de la home siempre se vea lleno.
     const rest = await payloadFind<PayloadProduct>("products", {
       depth: "2",
       "where[world.slug][equals]": world,

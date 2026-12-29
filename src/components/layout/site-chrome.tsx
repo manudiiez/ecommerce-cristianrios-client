@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import type { Category, Store, World } from "@/lib/api";
+import type { Category, Size, Store, World, WorldSlug } from "@/lib/api";
 import { Toast } from "@/components/ui/toast";
 import { useCart } from "@/hooks/use-cart";
 import { Drawer } from "./drawer";
@@ -13,10 +13,11 @@ interface SiteChromeProps {
   worlds: World[];
   categories: Category[];
   store: Store;
+  sizesByWorld: Partial<Record<WorldSlug, Size[]>>;
   children: ReactNode;
 }
 
-export function SiteChrome({ worlds, categories, store, children }: SiteChromeProps) {
+export function SiteChrome({ worlds, categories, store, sizesByWorld, children }: SiteChromeProps) {
   const pathname = usePathname();
   const cart = useCart();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -35,7 +36,7 @@ export function SiteChrome({ worlds, categories, store, children }: SiteChromePr
       <Header onMenu={() => setDrawerOpen(true)} store={store} worlds={worlds} />
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} store={store} worlds={worlds} />
       {children}
-      <Footer categories={categories} store={store} worlds={worlds} />
+      <Footer categories={categories} store={store} worlds={worlds} sizesByWorld={sizesByWorld} />
       <Toast msg={cart.toastMsg} />
     </>
   );

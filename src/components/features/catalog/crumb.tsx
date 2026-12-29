@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SITE_URL } from "@/lib/seo";
+import { breakAfterCommas } from "@/lib/utils";
 
 export interface CrumbItem {
   label: string;
@@ -23,17 +24,17 @@ export function Crumb({ trail }: { trail: CrumbItem[] }) {
   return (
     <nav aria-label="Breadcrumb" className="wrap pt-[22px] pb-1.5">
       <JsonLd data={breadcrumbJsonLd} />
-      <ol className="flex list-none items-center gap-2 p-0 text-[13px] text-ink-soft">
+      <ol className="flex flex-wrap list-none items-center gap-2 p-0 text-[13px] text-ink-soft">
         {trail.map((t, i) => (
           <Fragment key={i}>
             {i > 0 && <li aria-hidden="true">/</li>}
-            <li>
+            <li className="min-w-0 wrap-anywhere">
               {t.href ? (
                 <Link href={t.href} className="cursor-pointer hover:text-ink">
-                  {t.label}
+                  {breakAfterCommas(t.label)}
                 </Link>
               ) : (
-                <span style={{ color: "var(--color-ink)" }}>{t.label}</span>
+                <span style={{ color: "var(--color-ink)" }}>{breakAfterCommas(t.label)}</span>
               )}
             </li>
           </Fragment>

@@ -1,7 +1,8 @@
 "use client";
 
 import type { Category, Size, WorldId } from "@/lib/api";
-import { cn } from "@/lib/utils";
+import { CategoryFilter } from "./category-filter";
+import { breakAfterCommas, cn } from "@/lib/utils";
 import type { CatalogFilterControls } from "./use-shop-filter";
 
 const fchipClass =
@@ -23,7 +24,7 @@ export function FiltersSidebar({ f, worldCats, worldSizes, collapsed }: FiltersS
   return (
     <aside
       className={cn(
-        "flex min-w-0 flex-col gap-[22px] rounded-lg border border-line bg-surface p-[22px] sticky top-[90px] max-[880px]:static",
+        "flex min-w-0 flex-col gap-[18px] rounded-lg border border-line bg-surface p-5 max-[880px]:static min-[881px]:sticky min-[881px]:top-[calc(var(--header-h)+16px)] min-[881px]:max-h-[calc(100dvh-var(--header-h)-32px)] min-[881px]:overflow-y-auto",
         collapsed && "max-[880px]:hidden",
       )}
     >
@@ -37,42 +38,27 @@ export function FiltersSidebar({ f, worldCats, worldSizes, collapsed }: FiltersS
       </div>
 
       {worldCats && worldCats.length > 0 && (
-        <div className="flex flex-col gap-[9px]">
-          <span className="text-[13px] font-bold tracking-[0.02em]">Categoría</span>
-          {worldCats.map((c) => (
-            <label className={cn(foptClass, "items-start")} key={c.id}>
-              <input
-                type="checkbox"
-                checked={state.cats.includes(c.id)}
-                onChange={() => set.toggleCat(c.id)}
-                className="mt-px h-[17px] w-[17px] shrink-0 cursor-pointer accent-ink"
-              />
-              <span className="min-w-0 flex-1 wrap-anywhere">{c.name}</span>
-              <span className="shrink-0 text-[13px] text-ink-soft">{c.count}</span>
-            </label>
-          ))}
-        </div>
+        <CategoryFilter categories={worldCats} selected={state.cats} onToggle={set.toggleCat} shareHeight={worldSizes.length > 0} />
       )}
 
       {worldSizes.length > 0 && set.selectSize && (
-      <div className="flex flex-col gap-[9px]">
+      <div className="flex min-h-0 flex-col gap-[9px]">
         <span className="text-[13px] font-bold tracking-[0.02em]">Tamaño</span>
-        <div className="flex min-w-0 flex-wrap gap-[7px]">
+        <div className="scroll-thin flex min-h-0 min-w-0 flex-wrap gap-[7px] min-[881px]:overflow-y-auto">
           {worldSizes.map((s) => (
             <button
               key={s.id}
               className={cn(fchipClass, state.activeSizeId === s.id && "border-ink bg-ink text-paper")}
               onClick={() => set.selectSize?.(s.id)}
             >
-              {/* Permite cortar después de cada coma ("SOÑADORAS,CARRUSEL,JOYERO"). */}
-              {s.label.replace(/,(?=\S)/g, ",\u200B")}
+              {breakAfterCommas(s.label)}
             </button>
           ))}
         </div>
       </div>
       )}
 
-      <div className="flex flex-col gap-[9px]">
+      <div className="flex shrink-0 flex-col gap-[9px]">
         <span className="text-[13px] font-bold tracking-[0.02em]">Ofertas</span>
         <label className={foptClass}>
           <input

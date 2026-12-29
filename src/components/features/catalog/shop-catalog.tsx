@@ -18,6 +18,8 @@ interface ShopCatalogProps {
   finishes: Record<FinishId, Finish>;
   categories: Category[];
   worldCats?: Category[];
+  /** Tamaño con el que abre el catálogo; si no existe, abre en el primero. */
+  initialSizeId?: string;
 }
 
 export function ShopCatalog({
@@ -28,8 +30,9 @@ export function ShopCatalog({
   finishes,
   categories,
   worldCats,
+  initialSizeId,
 }: ShopCatalogProps) {
-  const f = useShopFilter(products, world, worldSizes);
+  const f = useShopFilter(products, world, worldSizes, initialSizeId);
   const [showFilters, setShowFilters] = useState(false);
   const ownPrice = usesOwnPrice(world);
 
@@ -52,9 +55,9 @@ export function ShopCatalog({
 
       <ActiveFilterChips f={f} categories={categories} />
 
-      <div className="grid grid-cols-[248px_1fr] items-start gap-9 max-[880px]:grid-cols-1 max-[880px]:gap-[18px]">
+      <div className="grid grid-cols-[248px_minmax(0,1fr)] items-start gap-9 max-[880px]:grid-cols-1 max-[880px]:gap-[18px]">
         <FiltersSidebar f={f} worldCats={worldCats} worldSizes={f.availableSizes} world={world} collapsed={!showFilters} />
-        <div>
+        <div className="min-w-0">
           <SizeCatalog
             products={f.filteredProducts}
             totalCount={f.totalCount}

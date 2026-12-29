@@ -35,9 +35,10 @@ Lo esencial:
 
 - Ramas permanentes: `develop` (por defecto, integración) → `testing` (staging, imagen `:testing`) → `main` (sin imagen; las versiones salen de tags `vX.Y.Z`).
 - Todo cambio arranca con un issue. Antes de arreglar algo, crear el issue.
-- Nunca push directo a `develop`, `testing` ni `main`. Nunca mergear PRs: los mergea el usuario en GitHub.
-- Las ramas de trabajo salen de `develop`: `feat/N-slug`, `fix/N-slug`, `chore/N-slug`. PR a `develop` con `Closes #N`.
-- Las ramas mergeadas se borran solas (workflow `cleanup-branches`). `main`, `testing` y `develop` no se borran nunca.
+- Nunca push directo a `develop`, `testing` ni `main`. Claude nunca mergea PRs: los de `remoto` los mergea GitHub Actions, el resto el usuario.
+- **Rama `remoto` (activa en este repo):** las ramas de trabajo (`feat/N-slug`, `fix/N-slug`, `chore/N-slug`) salen de `remoto` y el PR va a `remoto` con `Closes #N`. Si pasan los checks se mergea solo, sin pedir confirmación. Ver "Modo remoto" en la skill.
+- A `develop` llega un único PR `remoto → develop`, que Claude mantiene al día y **solo el usuario** revisa y mergea. Una rama va directo a `develop` únicamente si el usuario lo pide.
+- Las ramas mergeadas se borran solas (workflow `cleanup-branches`). `main`, `testing`, `develop` y `remoto` no se borran nunca.
 - Commits y títulos de PR en Conventional Commits, descripción en español e imperativo.
 - Al empezar: `git config core.hooksPath` debe ser `.githooks`.
 

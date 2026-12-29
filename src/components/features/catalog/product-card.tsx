@@ -4,7 +4,7 @@ import { Pill } from "@/components/ui/pill";
 import { Placeholder } from "@/components/ui/placeholder";
 import { coverImage } from "@/lib/images";
 import { fromPrice, isStoreWorld, priceFor, storeHasPriceRange, usesOwnPrice, worldAccent } from "@/lib/pricing";
-import { ars } from "@/lib/utils";
+import { ars, breakAfterCommas } from "@/lib/utils";
 
 interface ProductCardProps {
   product: Product;
@@ -39,7 +39,7 @@ export function ProductCard({
   const media = coverImage(product.images);
 
   return (
-    <Link href={href} className="group flex cursor-pointer flex-col gap-3 animate-fade-in">
+    <Link href={href} className="group flex min-w-0 cursor-pointer flex-col gap-3 animate-fade-in">
       <div style={{ position: "relative" }}>
         <Placeholder
           world={product.world}
@@ -64,6 +64,8 @@ export function ProductCard({
               position: "absolute",
               bottom: 8,
               left: 8,
+              maxWidth: "calc(100% - 16px)",
+              overflowWrap: "anywhere",
               background: "rgba(0,0,0,.55)",
               color: "#fff",
               fontSize: 12.5,
@@ -73,17 +75,19 @@ export function ProductCard({
               borderRadius: "var(--radius)",
             }}
           >
-            {sizeLabel}
+            {breakAfterCommas(sizeLabel)}
           </div>
         )}
       </div>
-      <div className="flex flex-col gap-[3px]">
+      <div className="flex min-w-0 flex-col gap-[3px] wrap-anywhere">
         {product.internalCode && (
-          <span className="self-start">
-            <Pill kind="outline">{product.internalCode}</Pill>
+          <span className="max-w-full self-start">
+            <Pill kind="outline" wrap>
+              {product.internalCode}
+            </Pill>
           </span>
         )}
-        <span className="text-[12px] font-bold tracking-[0.1em] text-ink-soft uppercase">{categoryName}</span>
+        <span className="text-[12px] font-bold tracking-[0.1em] text-ink-soft uppercase">{breakAfterCommas(categoryName)}</span>
         <span className="font-display text-lg leading-[1.15] font-medium">{product.name}</span>
         <div className="mt-0.5 flex items-baseline gap-2">
           {showFrom && <span className="text-[11px] text-ink-soft">desde</span>}

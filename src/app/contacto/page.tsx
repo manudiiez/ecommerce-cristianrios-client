@@ -87,7 +87,7 @@ export default async function ContactoPage() {
           })}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginTop: 40 }} className="contact-cards">
+        <div className="mt-10 grid grid-cols-1 gap-5 min-[821px]:grid-cols-2">
           <div className="wa-hero" style={{ margin: 0 }}>
             <div className="tex"></div>
             <span className={cn(pillBase, pillKindClass.wa)} style={{ position: "relative" }}>
@@ -113,7 +113,9 @@ export default async function ContactoPage() {
               background: "var(--ink)",
               color: "var(--paper)",
               borderRadius: "var(--radius-lg)",
-              padding: 46,
+              padding: "clamp(24px, 6vw, 46px)",
+              minWidth: 0,
+              overflowWrap: "anywhere",
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",

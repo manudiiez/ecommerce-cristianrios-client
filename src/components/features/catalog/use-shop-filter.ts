@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Product, Size, WorldId } from "@/lib/api";
+import { normalizeText } from "@/lib/utils";
 
 const PAGE_SIZE = 24;
 
@@ -13,28 +14,18 @@ function toggle<T>(arr: T[], v: T): T[] {
   return arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
 }
 
-const DIACRITICS_RE = new RegExp(`[${String.fromCharCode(0x300)}-${String.fromCharCode(0x36f)}]`, "g");
-
-function normalize(s: string) {
-  return s
-    .normalize("NFD")
-    .replace(DIACRITICS_RE, "")
-    .toLowerCase()
-    .trim();
-}
-
-export function useShopFilter(baseProducts: Product[], world: WorldId, worldSizes: Size[]) {
+export function useShopFilter(baseProducts: Product[], world: WorldId, worldSizes: Size[], initialSizeId?: string) {
   const [search, setSearch] = useState("");
-  const [activeSizeId, setActiveSizeId] = useState<string>(worldSizes[0]?.id ?? "");
+  const [activeSizeId, setActiveSizeId] = useState<string>(initialSizeId ?? worldSizes[0]?.id ?? "");
   const [cats, setCats] = useState<string[]>([]);
   const [onlyOffers, setOnlyOffers] = useState(false);
   const [page, setPage] = useState(1);
 
-  const normalizedSearch = normalize(search);
+  const normalizedSearch = normalizeText(search);
 
   const preSizeFiltered = baseProducts.filter((p) => {
     if (normalizedSearch) {
-      const haystack = normalize(`${p.name} ${p.internalCode ?? ""}`);
+      const haystack = normalizeText(`${p.name} ${p.internalCode ?? ""}`);
       if (!haystack.includes(normalizedSearch)) return false;
     }
     if (cats.length && (!p.cat || !cats.includes(p.cat))) return false;
