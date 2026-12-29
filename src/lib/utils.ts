@@ -5,6 +5,12 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** Permite cortar línea después de cada coma sin espacio, para nombres cargados
+ * como "SOÑADORAS,CARRUSEL,JOYERO". */
+export function breakAfterCommas(text: string) {
+  return text.replace(/,(?=\S)/g, ",\u200B");
+}
+
 export function ars(n: number) {
   return "$" + n.toLocaleString("es-AR", { maximumFractionDigits: 0 });
 }

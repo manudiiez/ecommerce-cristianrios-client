@@ -2,7 +2,7 @@ import type { Category, Finish, FinishId, Product, Size } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
-import { ars } from "@/lib/utils";
+import { ars, breakAfterCommas } from "@/lib/utils";
 import { ProductCard } from "./product-card";
 
 interface SizeCatalogProps {
@@ -63,8 +63,8 @@ export function SizeCatalog({
     <div>
       <div className="mb-12">
         <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-line pb-3.5">
-          <div className="flex flex-wrap items-baseline gap-[14px]">
-            <h3 className="font-display m-0 text-[26px] font-medium">{activeSize.label}</h3>
+          <div className="flex min-w-0 flex-wrap items-baseline gap-[14px]">
+            <h3 className="font-display m-0 min-w-0 text-[26px] font-medium wrap-anywhere">{breakAfterCommas(activeSize.label)}</h3>
             {showSizePrice && activeSize.price != null && (
               <span className="flex flex-wrap items-baseline gap-x-1.5 text-[15px] font-semibold text-ink">
                 {ars(activeSize.price)} <span className="font-normal text-ink-soft">sin pintar</span>
