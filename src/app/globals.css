@@ -205,6 +205,18 @@
   }
   html {
     -webkit-text-size-adjust: 100%;
+    /* Alto del navbar fijo: dos barras en escritorio, una en pantallas chicas. */
+    --header-h: 116px;
+    scroll-padding-top: calc(var(--header-h) + 16px);
+    /* Sin rebote al llegar al borde (arrastraba el navbar) ni salto de ancho
+       entre páginas con y sin scroll. */
+    overscroll-behavior-y: none;
+    scrollbar-gutter: stable;
+  }
+  @media (max-width: 860px) {
+    html {
+      --header-h: 71px;
+    }
   }
   body {
     margin: 0;
@@ -401,7 +413,7 @@
     overflow: hidden;
     border-radius: var(--radius-lg);
     margin: 16px 0 36px;
-    padding: 46px;
+    padding: clamp(24px, 6vw, 46px);
     color: #fff;
     background: linear-gradient(150deg, #128c4b 0%, #0c6e3a 100%);
   }

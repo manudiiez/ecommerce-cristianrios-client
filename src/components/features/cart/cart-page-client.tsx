@@ -174,7 +174,7 @@ export function CartPageClient({ store }: { store: Store }) {
           </div>
         </div>
 
-        <aside className="sticky top-[90px] rounded-lg border border-line bg-surface p-[26px] shadow-[var(--shadow-brand)]">
+        <aside className="sticky top-[calc(var(--header-h)+16px)] rounded-lg border border-line bg-surface p-[26px] shadow-[var(--shadow-brand)]">
           <h3 className="font-display mb-4 text-2xl font-medium">Resumen</h3>
           <div className="flex justify-between py-[7px] text-sm text-ink-soft">
             <span>Piezas</span>

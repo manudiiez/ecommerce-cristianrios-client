@@ -13,12 +13,12 @@ const accentBg: Record<World["accent"], string> = { clay: "bg-clay", rose: "bg-r
 
 function Logo({ store, onClick }: { store: Store; onClick?: () => void }) {
   return (
-    <Link href="/" className="flex shrink-0 cursor-pointer items-center gap-3" onClick={onClick}>
-      <Image src="/logo.jpeg" alt={store.name} width={46} height={46} className="h-[46px] w-[46px] object-contain" />
+    <Link href="/" className="flex min-w-0 cursor-pointer items-center gap-3" onClick={onClick}>
+      <Image src="/logo.jpeg" alt={store.name} width={46} height={46} className="h-[46px] w-[46px] shrink-0 object-contain" />
       {/* <Image src="/logo-hanna.png" alt={store.name} width={46} height={46} className="h-[46px] w-[46px] object-contain" /> */}
-      <div className="leading-none">
-        <b className="font-display block text-[21px] font-medium tracking-display">{store.name}</b>
-        {store.tagline && <span className="text-[10px] tracking-[0.26em] text-ink-soft uppercase">{store.tagline}</span>}
+      <div className="min-w-0 leading-none">
+        <b className="font-display block text-[21px] leading-none font-medium tracking-display min-[351px]:whitespace-nowrap max-[400px]:text-[18px] max-[350px]:text-[17px]">{store.name}</b>
+        {store.tagline && <span className="text-[10px] tracking-[0.26em] text-ink-soft uppercase max-[350px]:hidden">{store.tagline}</span>}
       </div>
     </Link>
   );
@@ -35,7 +35,8 @@ export function Header({ onMenu, store, worlds }: { onMenu: () => void; store: S
   const sortedWorlds = [...worlds].sort((a, b) => a.order - b.order);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-[color-mix(in_oklab,var(--color-paper)_88%,transparent)] backdrop-blur-[14px] backdrop-saturate-[1.4]">
+    <>
+      <header className="fixed inset-x-0 top-0 z-50 h-(--header-h) border-b border-line bg-[color-mix(in_oklab,var(--color-paper)_88%,transparent)] backdrop-blur-[14px] backdrop-saturate-[1.4]">
       <div className="mx-auto flex h-[70px] max-w-[1240px] items-center gap-[18px] px-7 max-[640px]:px-[18px]">
         <Logo store={store} />
         <nav className="ml-auto flex items-center gap-1 max-[860px]:hidden">
@@ -51,7 +52,7 @@ export function Header({ onMenu, store, worlds }: { onMenu: () => void; store: S
             Contacto
           </Link>
         </nav>
-        <div className="flex items-center gap-2 max-[860px]:ml-auto">
+        <div className="flex shrink-0 items-center gap-2 max-[860px]:ml-auto">
           <Link
             href="/pedido"
             className="relative inline-flex items-center gap-2 rounded-full border-0 bg-ink py-[9px] px-4 text-[13.5px] font-semibold text-paper transition duration-150 hover:-translate-y-px max-[860px]:px-3"
@@ -93,7 +94,10 @@ export function Header({ onMenu, store, worlds }: { onMenu: () => void; store: S
           </div>
         </div>
       </div>
-    </header>
+      </header>
+      {/* Reserva el lugar del navbar, que está fuera del flujo por ser fixed. */}
+      <div aria-hidden className="h-(--header-h)" />
+    </>
   );
 }
 

@@ -169,7 +169,7 @@ export function ProductDetailView({
       )}
       <div className="wrap grid grid-cols-2 items-start gap-[50px] pt-[26px] pb-2.5 max-[880px]:grid-cols-1 max-[880px]:gap-7">
         {/* Galería */}
-        <div className="sticky top-[90px] flex flex-col gap-3 max-[880px]:static">
+        <div className="sticky top-[calc(var(--header-h)+16px)] flex flex-col gap-3 max-[880px]:static">
           {hasImages ? (
             <>
               <Placeholder
